@@ -9,7 +9,8 @@ exports.monta=async(puerto,dir)=>{const c=fs.mkdtempSync(path.join(os.tmpdir(),'
  const nav=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']}),err=[];
  const mira=(pg,n)=>{pg.on('pageerror',e=>err.push(n+': '+e.message));pg.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))err.push(n+': '+m.text())})};
  return{B,dir:s,app:RP,nav,err,
-  async tele(o){const x=await nav.newContext({viewport:{width:960,height:540},userAgent:TV,...o});const pg=await x.newPage();mira(pg,'tele');await pg.goto(B+'juegos/ritmo/?tv=1');return pg},
+  /* la tele de las pruebas ya está cuadrada; con {nueva:1} es una tele sin medir */
+  async tele(o){const{nueva,...q}=o||{},x=await nav.newContext({viewport:{width:960,height:540},userAgent:TV,...q});if(!nueva)await x.addInitScript(()=>{try{if(!localStorage.rt_ajustes)localStorage.rt_ajustes='{"ver":28,"cal":1}'}catch(e){}});const pg=await x.newPage();mira(pg,'tele');await pg.goto(B+'juegos/ritmo/?tv=1');return pg},
   async movil(n,nv,o){const x=await nav.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,...o});await x.addInitScript(([n,nv])=>{window.SEGUIR_PRUEBA=1;if(!localStorage.rt_yo&&n)localStorage.rt_yo=JSON.stringify({n,a:'e:🦊',nv})},[n,nv||'f']);const pg=await x.newPage();mira(pg,n);await pg.goto(B);return pg},
   async fin(){await nav.close();p.kill();fs.rmSync(RP,{recursive:true,force:true})}}};
 /* de la sala a la canción: escenario, listos y empezar */

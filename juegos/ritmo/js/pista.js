@@ -158,16 +158,16 @@ function Pista(cv,op){
    /* la canción se viene arriba: aviso un compás antes */
    if(v.av){if(v.ai===undefined||v.ai&&v.av[v.ai-1]>v.s+4)v.ai=0;while(v.ai<v.av.length&&v.av[v.ai]<v.s-1)v.ai++;if(v.ai<v.av.length&&v.av[v.ai]-v.s<1.6&&!v.msg){v.ai++;v.msg={m:ACEL,t:v.ahora}}}
    if(v.msg){const e=(v.ahora-v.msg.t)/1000,m=v.msg.m,ro=m===ROTA,ra=v.msg.n>0,gr=ra?v.msg.g:0,du=ro?.9:ra?1.25+gr*.08:1.35;if(e>du)v.msg=null;else{
-     const en=Math.min(1,e/.13),sa=e>du-.3?(du-e)/.3:1,pr=m>=LIDER?3.54:3.45,hh=Math.min(v.w*.92/3.45,v.h*.17)*(ro?.72:m>=LIDER?.8:1),z=(1+1.3*(1-en)*(1-en))*(1+.05*Math.sin(e*22)*Math.max(0,1-e*2)),
+     const en=Math.min(1,e/.13),sa=e>du-.3?(du-e)/.3:1,pr=m>=LIDER?3.54:3.45,/* los mensajes van arriba, sobre el personaje: nunca encima de los botones que vienen */hh=Math.min(v.w*.62/3.45,v.h*(v.movil?.062:.09))*(ro?.85:1),z=(1+.5*(1-en)*(1-en))*(1+.05*Math.sin(e*22)*Math.max(0,1-e*2)),
       co=ro?[1,.3,.4]:m===LIDER?ORO:m===PASAN?[1,.45,.55]:m===ACEL?[1,.5,.15]:m===METRA?RA:rgb(RACHA[m<0?Math.min(6,gr):m][2]),dx=e<.3&&!ro?Math.sin(e*90)*hh*.06*(1-e/.3):0,
-      /* la racha nace en la línea y sube por la pantalla como un cohete; cuanto más larga, más grande */
-      sub=ra?1-Math.pow(1-Math.min(1,e/.45),3):1,yy=ra?v.y+v.h*(.74-.34*sub)-(e>du-.3?(1-sa)*v.h*.14:0):v.y+v.h*(v.movil?.345:.43)+(ro?e*e*v.h*.05:0);
+      /* la racha asoma con un saltito */
+      sub=ra?1-Math.pow(1-Math.min(1,e/.45),3):1,yy=v.y+v.h*(v.movil?.17:.20)+(ra?hh*(1-sub)*.8:0);
      if(!ro){if(!v.simple)for(let i=0;i<8+gr;i++)cuelga('foco',cx,yy,hh*.6,hh*(2.5+gr*.35),i*2*Math.PI/(8+gr)+e*.8,co,.5*sa*en,1,1);caja('luz',cx-hh*3,yy-hh*1.5,hh*6,hh*3,co,.7*sa,1);for(let r=0;r<(gr>1&&!v.simple?3:1);r++){const q0=e-r*.12;if(q0>0&&q0<.4){const s=hh*(.6+q0*(9+gr*2));caja('aro',cx-s,yy-s*.6,s*2,s*1.2,co,1-q0/.4,1)}}}
-     if(ra){if(e<.16)caja('liso',v.x+1,v.y,v.w-2,v.h,co,(.16+gr*.045)*(1-e/.16),1);
-      if(!v.simple||gr>1){const nc=v.simple?8:14+gr*5;for(let i=0;i<nc;i++){const an=i*2.4,vl=hh*(2+(i*37%10)*.34)*(1+gr*.14),pq=Math.min(1,e/1.05),x=cx+Math.cos(an)*vl*pq,y=yy-Math.sin(an)*vl*pq+v.h*.16*pq*pq,kk=hh*(.1+(i%3)*.05)*(1-pq*.7);cuelga('chispa',x,y,kk*2.6,kk*2.6,e*7+i,i%3?co:BL,(1-pq)*.95,.5,1)}}
-      const t=String(v.msg.n),H2=Math.min(hh*(1.25+gr*.2),v.h*.34)*z,w=H2*.54,an=(t.length+.8)*w,Y=yy-(m<0?0:hh*.5+H2*.42);caja('dx',cx-an/2+dx,Y-H2*.34,w*.95,H2*.8,co,en*sa);[...t].forEach((c,i)=>caja('d'+c,cx-an/2+(i+.8)*w+dx,Y-H2/2,H2*.83,H2,i%2?BL:[1,.95,.8],en*sa))}
+     if(ra){
+      if(!v.simple||gr>1){const nc=v.simple?8:14+gr*5;for(let i=0;i<nc;i++){const an=i*2.4,vl=hh*(2+(i*37%10)*.34)*(1+gr*.14),pq=Math.min(1,e/1.05),x=cx+Math.cos(an)*vl*pq,y=Math.min(yf,yy-Math.sin(an)*vl*pq+v.h*.05*pq*pq),kk=hh*(.1+(i%3)*.05)*(1-pq*.7);cuelga('chispa',x,y,kk*2.6,kk*2.6,e*7+i,i%3?co:BL,(1-pq)*.95,.5,1)}}
+      const t=String(v.msg.n),H2=hh*(1.15+gr*.05)*z,w=H2*.54,an=(t.length+.8)*w,Y=yy-(m<0?0:hh*.5+H2*.42);caja('dx',cx-an/2+dx,Y-H2*.34,w*.95,H2*.8,co,en*sa);[...t].forEach((c,i)=>caja('d'+c,cx-an/2+(i+.8)*w+dx,Y-H2/2,H2*.83,H2,i%2?BL:[1,.95,.8],en*sa))}
      if(m>=0)caja('m'+m,cx-hh*pr/2*z+dx,yy-hh/2*z,hh*pr*z,hh*z,BL,en*sa)}}
-   if(v.fx&&v.fx.length){const f=v.fx[v.fx.length-1],e=(v.ahora-f.t)/1000,p=Math.min(1,e*9),a=e>.5?1-(e-.5)*4:1,hh=hw*(v.movil?.27:.34)*(.7+.3*p);if(a>0&&(!v.msg||v.movil))caja('j'+Math.max(0,f.r),cx-hh*2.15,v.y+v.h*(v.movil?.46:.50)-hh/2,hh*4.3,hh,BL,a)}
+   if(v.fx&&v.fx.length){const f=v.fx[v.fx.length-1],e=(v.ahora-f.t)/1000,p=Math.min(1,e*9),a=e>.5?1-(e-.5)*4:1;/* el «¡perfecto!» sale debajo de la línea, en la columna que se ha tocado: por ahí ya han pasado los botones. En pistas bajitas (5 o más jugadores), a los pies del personaje */if(a>0){const zo=f.z<0?1:f.z,hh=Math.min(hw*.165,v.h*.058)*(.75+.25*p),xj=Math.max(v.x+hh*2.1,Math.min(v.x+v.w-hh*2.1,P((lz(zo)+lz(zo+1))/2,.92)[0]));caja('j'+Math.max(0,f.r),xj-hh*2.15,(!v.movil&&v.h<300?v.y+v.h*.32:linea+v.h*(v.movil?.10:.078))-hh/2,hh*4.3,hh,BL,a)}}
    if(v.ko){caja('liso',v.x+1,v.y,v.w-2,v.h,[.01,0,.04],.62);const hh=Math.min(v.w*.9/3.45,v.h*.17);caja('m9',cx-hh*1.725,v.y+v.h*.5-hh/2,hh*3.45,hh,BL,1);return}
    if(v.combo>4&&!(v.msg&&v.msg.n))num(v.combo,v.movil?v.x+v.w*.84:v.x+v.w-Math.min(v.w*.15,v.h*.22),v.y+v.h*(v.movil?.19:.16),Math.min(hw*.36,v.h*.17)*(1+.14*gol),.95);
   },

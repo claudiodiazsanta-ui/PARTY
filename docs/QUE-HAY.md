@@ -18,6 +18,7 @@ Las notas bajan por tres columnas. Se toca en el móvil (izquierda, centro, dere
 - **Pausa** desde la tele: para a todos. «Salir y continuar otro día» guarda el segundo exacto. Al volver, si falta alguien, se pregunta si se le espera o se sigue sin esa persona.
 - **Foto o emoticono** como cara del personaje. La foto se queda en la tele.
 - **13 escenarios** animados: galaxia, playa, bahía tropical, ciudad neón, volcán, polo norte, templo, feria, gran teatro, disco de los 80, futuro 3000, noche de lluvia y país de las chuches. Laten con la música y reaccionan a los toques. «Sorpresa» elige según el tema o el título.
+- **Cuadrar la tele**: la primera vez en cada tele se miden en 20 segundos, con el móvil, lo que tardan el sonido y la imagen. «Calibrar y ajustes» cuenta además si la última canción fue fluida.
 
 ## Bingo en Familia v1 (`juegos/bingo/`)
 La tele es el bombo. Se puede jugar con los cartones de papel de siempre, sin móviles, con un solo botón.

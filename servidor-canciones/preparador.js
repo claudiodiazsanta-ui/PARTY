@@ -5,7 +5,7 @@
    Opcional, para que las notas largas salgan de lo que se canta: VOZ (python con numpy y onnxruntime) y MODELO. Si falta o falla, la canción se prepara igual sin eso */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process');
 const {CARPETA,INDICE,LISTAS,MOTOR}=process.env,{analizar}=require(path.join(MOTOR,'analizar.js')),{montar,cuadra,solo}=require(path.join(MOTOR,'mapa.js')),Etiquetas=require(path.join(MOTOR,'etiquetas.js'));
-const VERSION='6',ANTES=[];              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
+const VERSION='7',ANTES=[];              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
 const MONO=globalThis.Analizar.mono,sleep=ms=>new Promise(r=>setTimeout(r,ms)),clave=(n,h,v)=>crypto.createHash('sha256').update((v||VERSION)+'\n'+h+'\n'+n).digest('hex').slice(0,40);
 /* dónde se canta y qué notas se mantienen (voz.py). Se guarda por el sonido exacto: aunque cambie el analizador no hay que volver a medirlo */
 const voz=(mp3,sonido)=>new Promise(ok=>{const d=path.join(path.dirname(INDICE),'voz'),f=path.join(d,sonido+'.json');try{const j=JSON.parse(fs.readFileSync(f,'utf8'));if(j.v===1)return ok(j)}catch(e){}

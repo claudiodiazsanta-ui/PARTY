@@ -23,6 +23,7 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_canciones.js carpeta` | Analiza una carpeta de canciones y valora sus mapas |
 | `t_party_partida.js` | Cuatro partidas completas del Party con el mando, con cierres a mitad, y los fallos corregidos en la 2.7 |
 | `t_party_moviles.js` | Party con la tele, cuatro móviles y una tableta, con recargas |
+| `t_sincronia.js` | Los botones siguen pegados a la música tras varias canciones, cada tele se cuadra una vez, tope de definición en 4K y música que se para a ratos |
 | `t_auditoria.js` | Los fallos de Ritmo y del menú corregidos en la 2.7 |
 | `t_todo.js 60` | Pulsa el mando al azar por los tres juegos: errores, botones fuera de la tele y pantallas vacías |
 | `t_bingo_reglas.js` | Sorteo, cartones, línea, bingo, dinero, apodos y que no falte ninguna grabación |
@@ -43,6 +44,8 @@ Además, el recorrido completo con dos Syncthing reales, nginx y https (ordenado
 Comparado con un detector de investigación (no va en la app) en 24 canciones comerciales: del 81 % al 95 % de los pulsos en su sitio. Tres que cambiaban de velocidad o iban a la mitad pasaron del 2-4 % al 83-96 %. En las 9 de fábrica, que no se usaron para ajustar, 94 %. El «1» del compás acierta en unas dos de cada tres; si falla, solo cambia qué nota se remarca.
 
 ## Sin probar en aparatos reales
+De la 2.8: que la música deje de ir lenta en la tele donde se notó. En la caja no se ha podido medir; «Calibrar y ajustes» dice ahora si la música se retrasó en la última canción.
+
 Del bingo: la fluidez del bombo en la Xiaomi Box, cómo suenan las voces y la música por los altavoces, la cámara de iPhone y Android, y la lectura con fotos de vuestros cartones.
 
 Del resto: Xiaomi Box con la 2.1 (fluidez, calor, calidad automática), iPhone y Android de verdad, la wifi de casa, que la pantalla del móvil no se apague, y la carpeta con un ordenador y una tele de verdad.

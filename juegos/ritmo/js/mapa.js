@@ -11,7 +11,7 @@ function rejilla(beats,unos,M,O,dur){
  for(let i=0;i<beats.length;i++){const a=beats[i],L=i+1<beats.length?beats[i+1]-a:a-beats[i-1];if(U[i]){c++;pos=0}else pos++;
   while(o<O.length&&O[o].t<a-.03)o++;let tr=0,cu=0;for(let j=o;j<O.length&&O[j].t<a+L-.03;j++){const u=(O[j].t-a)/L;[1/3,2/3].forEach(x=>{if(Math.abs(u-x)*L<.03)tr+=O[j].f});[.25,.5,.75].forEach(x=>{if(Math.abs(u-x)*L<.03)cu+=O[j].f})}
   const W=pos===0?1:M===4&&pos===2?.86:.76;
-  (L>.4&&tr>cu*1.3&&tr>.3?[[0,W,1],[1/3,.3,3],[2/3,.45,3]]:[[0,W,1],[.25,.18,4],[.5,.5,2],[.75,.22,4]]).forEach(([u,w,s])=>{const t=a+L*u;if(t<dur-.15)R.push({t,w,s,c,i,uno:u===0&&pos===0,L})})}
+  (L>.4&&tr>cu*1.3&&tr>.3?[[0,W,1],[1/3,.3,3],[2/3,.45,3]]:[[0,W,1],[.25,.18,4],[.5,.5,2],[.75,.22,4]]).forEach(([u,w,s])=>{const t=a+L*u;if(t<dur-.15)R.push({t,w,s,c,i,pos,uno:u===0&&pos===0,L,fi:i>0&&i+2<beats.length&&Math.abs(beats[i+1]-2*a+beats[i-1])<.006})})}
  return R;
 }
 /* Notas largas: solo donde la canción de verdad se queda en una nota.
@@ -39,7 +39,7 @@ function montar(O,beats,dur,act,x){
  const calla=(t,L)=>{for(let u=t-L;u<=t+L;u+=.25)if(suena(u))return false;return true};
  /* cada golpe se engancha a su sitio de la rejilla; lo que no encaja no da nota */
  const R=rejilla(beats,unos,M,O,dur).filter(r=>r.t>=ini&&r.t<=fin-.1&&!calla(r.t,r.L));let j=0;
- R.forEach(r=>{while(j<O.length-1&&O[j+1].t<=r.t)j++;let b=null,bd=Math.min(.05,r.L*.1);for(let k=Math.max(0,j-2);k<Math.min(O.length,j+4);k++){const d=Math.abs(O[k].t-r.t);if(d<bd){bd=d;b=O[k]}}r.o=b;/* golpe flojo y algo corrido: se queda a medio camino de la rejilla */r.T=b?bd>.02&&b.f<.55?(b.t+r.t)/2:b.t:r.t;r.v=b?.35+.65*b.f:0});
+ R.forEach(r=>{while(j<O.length-1&&O[j+1].t<=r.t)j++;let b=null,bd=Math.min(.05,r.L*.1);for(let k=Math.max(0,j-2);k<Math.min(O.length,j+4);k++){const d=Math.abs(O[k].t-r.t);if(d<bd){bd=d;b=O[k]}}r.o=b;/* golpe flojo y algo corrido: se queda a medio camino de la rejilla */r.T=b?r.fi?r.t+(b.t-r.t)*.3:bd>.02&&b.f<.55?(b.t+r.t)/2:b.t:r.t;/* a velocidad fija manda el compás */r.v=b?.35+.65*b.f:0});
  /* compases y lo intenso que es cada uno (volumen y golpes), suavizado: de ahí salen las partes de la canción */
  const C=[];R.forEach(r=>{const q=C[C.length-1];if(!q||q.c!==r.c||q.R.length>=32)C.push({c:r.c,R:[r],t:r.t});else q.R.push(r)});
  C.forEach((q,i)=>{q.fin=i+1<C.length?C[i+1].t:Math.min(fin,q.R[q.R.length-1].t+.3);const d=Math.max(.3,q.fin-q.t);let e=0,n=0;for(let t=q.t;t<q.fin;t+=.25){e+=x.en?x.en[red(Math.floor(t*4),0,x.en.length-1)]:1;n++}q.d=d;q.e=(n?e/n:0)+.12*q.R.reduce((s,r)=>s+(r.o?r.o.f:0),0)/d});
@@ -54,7 +54,10 @@ function montar(O,beats,dur,act,x){
    /* en Difícil y Experto, mientras una mano mantiene, la otra sigue el pulso */
    if((k==='d'||k==='x')&&h.d>=1.1&&h.z!==1)R.forEach(r=>{if(r.s===1&&r.o&&r.T>a+.34&&r.T<z-.34)N.push([r.T,0,2-h.z])})});
   /* toques, compás a compás: los sitios fuertes primero y, entre ellos, donde de verdad suena algo */
-  const T=[];C.forEach(q=>{const u=(q.t-ini)/(fin-ini),I=red((k==='m'?.8:.72)+.4*q.I+.16*u,.7,1.28);let n=Math.max(1,Math.round(c.rit*I*q.d));
+  /* en Fácil, un dibujo que se repite: uno de cada compás, uno sí y uno no, «pum, pum-pum» o todos los pulsos. Se decide cada 4 compases, para que se sienta el ritmo */
+  const dib=[];if(k==='f')C.forEach((q,i)=>{if(i%4){dib.push(dib[i-1]);return}const w=C.slice(i,i+4),u=(q.t-ini)/(fin-ini),n=c.rit*w.reduce((s,x)=>s+x.d*red(.72+.4*x.I+.16*u,.7,1.28),0)/w.length,L=q.R[0].L;dib.push(M===3?(n<1.9?[0]:[0,1,2]):n<1.3?[0]:n<2.55?[0,2]:n<3.3||L<.46?[0,2,3]:[0,1,2,3])});
+  const T=[];C.forEach((q,qi)=>{const u=(q.t-ini)/(fin-ini),I=red((k==='m'?.8:.72)+.4*q.I+.16*u,.7,1.28);let n=Math.max(1,Math.round(c.rit*I*q.d));
+   if(dib[qi]){q.R.forEach(r=>{if(r.s!==1||!dib[qi].includes(r.pos%M)||!libre(r.T))return;for(let i=T.length-1;i>=0&&i>T.length-9;i--)if(Math.abs(T[i].T-r.T)<c.g*.9)return;T.push(r)});return}
    q.R.filter(r=>r.s<=c.sub||r.s===3&&(r.o||k!=='f')).map(r=>({r,v:r.w*(k==='x'?.6:k==='d'?.75:1)+r.v*(k==='f'?.55:.8)+(r.o&&r.o.w>.4?.08:0)-(r.o||r.s===1?0:.35)})).sort((a,b)=>b.v-a.v||a.r.t-b.r.t).forEach(({r,v})=>{
     if(n<=0||v<.3&&k!=='x'||!r.o&&r.s>2||!libre(r.T))return;for(let i=T.length-1;i>=0&&i>T.length-40;i--)if(Math.abs(T[i].T-r.T)<c.g)return;T.push(r);n--})});
   T.sort((a,b)=>a.T-b.T);

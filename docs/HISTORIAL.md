@@ -1,5 +1,17 @@
 # Historial
 
+## 2.8 (versionCode 20)
+Después de una partida de tres en otra tele. Todo en Ritmo; Party y Bingo no cambian.
+- Arreglado: el ajuste automático movía también los botones respecto a la música, así que cada canción podía quedar un poco peor. Ahora solo cambia cómo se juzga la pulsación (`AJ.j`, como mucho 120 ms) y los botones siguen pegados a la música.
+- Cada tele se cuadra una vez: la primera canción en una tele sin medir ofrece «Cuadrar ahora» (20 segundos con el móvil) y vuelve a la partida. También está en «¿Estáis listos?». Al venir de una versión anterior se vuelve a pedir, porque el ajuste guardado podía estar desviado.
+- El pulso de las canciones a velocidad fija se alisa: se quita el temblor de medir golpe a golpe. Las que cambian de velocidad se dejan como estaban.
+- En Fácil los botones repiten un dibujo sobre los pulsos (uno de cada compás, uno sí y uno no, tres de cuatro o todos), en vez de huecos irregulares.
+- «¡Perfecto!», «¡Bien!» y los demás son más pequeños y salen debajo de la línea; rachas, «¡Acelera!» y «¡En cabeza!» van arriba, sobre el personaje. Ya no tapan los botones que vienen ni hay destellos de pantalla entera.
+- Teles justas: el sonido lleva más reserva, nunca se dibuja a más de 1920 de ancho aunque la tele sea 4K, y si la música se para a ratos se aligera el dibujo. La calidad que aguantó se recuerda.
+- «Calibrar y ajustes» cuenta cómo fue la última canción: retraso de la música, imágenes por segundo y wifi.
+- Arreglado: pulsar dos veces seguidas «Elegir otra canción» en la demostración daba un error interno.
+- Servidor: motor 7, que prepara otra vez todas las canciones él solo.
+
 ## 2.7 (versionCode 19)
 Auditoría de los tres juegos y del menú. Las partidas guardadas siguen valiendo.
 - Party: cerrar los dados mientras ruedan daba un error; salir de «Probar mando, sonido y dado» a mitad podía dejar una partida falsa; las reglas y los ajustes se abrían por abajo y ahora empiezan por el principio.

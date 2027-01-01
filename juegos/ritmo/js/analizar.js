@@ -49,6 +49,11 @@ function unos(b,x,q){
  for(const M of[4,3]){/* fase p en el pulso i: (i-p)%M. Cambiar de fase a mitad de canción cuesta */let V=new Float32Array(M),B=[];for(let i=0;i<n;i++){let bi=0;for(let p=1;p<M;p++)if(V[p]>V[bi])bi=p;const W=new Float32Array(M),r=[];for(let p=0;p<M;p++){const a=V[p],c=V[bi]-q.cam*2;r.push(a>=c?p:bi);let g=(i%M)===p?D[i]:0;if(M===4&&(i+2)%4===p)g+=.25*G[i];W[p]=Math.max(a,c)+g}V=W;B.push(r)}
   let p=0;for(let k=1;k<M;k++)if(V[k]>V[p])p=k;const sc=V[p]/(n/M)*(M===3?q.t3||.72:1),u=[];for(let i=n-1;i>=0;i--){if(i%M===p)u.unshift(i);p=B[i][p]}if(!mej||sc>mej.sc)mej={sc,u,M}}
  return mej}
+/* Pulso firme: donde la canción va a velocidad fija se quita el temblor de medir golpe a golpe. Si un tramo cambia de velocidad o se toca libre, se deja como está */
+function firme(b){return b.map((t,i)=>{let L=[];for(let k=Math.max(0,i-7);k<=Math.min(b.length-1,i+7);k++)L.push([k-i,b[k]]);if(L.length<8)return t;let A=0,r=[];
+ const recta=Q=>{let n=Q.length,x=0,y=0,xx=0,xy=0;Q.forEach(q=>{x+=q[0];y+=q[1];xx+=q[0]*q[0];xy+=q[0]*q[1]});const m=(n*xy-x*y)/(n*xx-x*x);return[(y-m*x)/n,m]};
+ for(let v=0;v<3;v++){const[c,m]=recta(L);A=c;r=L.map(q=>Math.abs(q[1]-c-m*q[0]));const s=r.slice().sort((a,c)=>a-c)[r.length>>1];if(s>.012)return t;const q=L.filter((_,k)=>r[k]<=Math.max(.012,2.5*s));if(q.length<7)return t;L=q}
+ return Math.abs(A-t)<.045?A:t})}
 const pausa=()=>new Promise(r=>setTimeout(r,0));
 /* x: audio en un canal a 44100. Devuelve {golpes, beats, unos (qué pulsos abren compás), M (pulsos por compás), bpm, dur, regular, act, en} */
 async function analizar(x,prog){
@@ -90,7 +95,7 @@ async function analizar(x,prog){
  const g9=Float32Array.from(gr).sort()[Math.floor(F*.985)]||1;let be=F>HZ*6?compas(env,gr,null,F,HZ).be:[];await pausa();be=pareja(be,f=>{let m=0,e=0;for(let k=-3;k<=3;k++){m=Math.max(m,(gr[f+k]||0)/g9);e=Math.max(e,(env[f+k]||0)/p95)}return Math.min(1.5,m)+.4*Math.min(1.5,e)},HZ);
  const S6=new Float32Array(F*64);for(let f=0;f<F;f++)for(let k=0;k<64;k++)S6[f*64+k]=S[f*KB+k];const un=be.length>12?unos(be,{S:S6,F,env,hi,gr}):{u:[],M:4};
  /* cada pulso se ajusta al golpe real que tiene al lado, si lo hay */
- const beats=be.map(f=>(f*H+W/2)/SR);let j=0,aj=0;for(let i=0;i<beats.length;i++){while(j<O.length-1&&Math.abs(O[j+1].t-beats[i])<=Math.abs(O[j].t-beats[i]))j++;if(O.length&&Math.abs(O[j].t-beats[i])<.06){beats[i]=O[j].t;aj++}}
+ let beats=be.map(f=>(f*H+W/2)/SR);let j=0,aj=0;for(let i=0;i<beats.length;i++){while(j<O.length-1&&Math.abs(O[j+1].t-beats[i])<=Math.abs(O[j].t-beats[i]))j++;if(O.length&&Math.abs(O[j].t-beats[i])<.06){beats[i]=O[j].t;aj++}}beats=firme(beats);
  const di=beats.slice(1).map((t,i)=>t-beats[i]).sort((a,b)=>a-b),bpm=di.length?Math.round(600/di[di.length>>1])/10:100;
  /* dónde hay música y dónde silencio, cada cuarto de segundo */
  const A4=Math.max(1,Math.round(HZ/4)),act=[];for(let f=0;f<F;f+=A4){let s=0,c=0;for(let k=f;k<Math.min(F,f+A4);k++){s+=E[k];c++}act.push(s/c)}const a9=act.slice().sort((a,b)=>a-b)[Math.floor(act.length*.9)]||1;

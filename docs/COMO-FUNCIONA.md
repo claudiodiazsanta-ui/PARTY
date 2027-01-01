@@ -14,7 +14,7 @@ La tele manda. Los móviles abren una página que les sirve la propia tele; no s
 1. Cada móvil mide la diferencia entre su reloj y el de la tele con muchos pings y se queda con los más rápidos.
 2. Un toque lleva **la hora a la que ocurrió**, no la hora a la que llega.
 3. Móvil y tele usan el mismo juez (`juez.js`). El móvil responde al instante; la tele da el resultado oficial y espera 0,32 s antes de dar una nota por fallada.
-4. El retardo del sonido de cada tele se corrige con la calibración.
+4. El retardo del sonido y de la imagen de cada tele se mide una vez (calibración). Luego el juego se adapta a cómo toca la gente, pero solo al juzgar: los botones nunca se separan de la música.
 5. Cada arranque de la tele tiene un número de sesión (`ses`). Si cambia, el móvil vuelve a ponerse en hora.
 
 ## De una canción a las notas
