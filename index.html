@@ -34,7 +34,7 @@ h1{margin:0;font-size:7.4vmin;font-weight:900;letter-spacing:-.02em}.cu{display:
  $('#js').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=J.find(x=>x.id===b.dataset.j);if(APP)APP.abrir(j.id);else location.href=j.carpeta};
  let d='';try{d=APP?APP.hub():HUB?location.origin+'/':''}catch(e){}
  $('#q').innerHTML=d?'<b>📱 Móviles aquí</b>'+qrSVG(d)+esc(d)+'<br>Un solo QR para todos los juegos':APP?'⚠️ La tele no está conectada a la wifi':'';
- $('#ver').textContent='Versión '+(APP&&APP.version?APP.version():'2.0')+' · Party v25 · Ritmo v1';
+ $('#ver').textContent='Versión '+(APP&&APP.version?APP.version():'2.1')+' · Party v25 · Ritmo v1';
  if(APP){$('#sa').innerHTML='<button data-x>Salir</button>';$('#sa').onclick=()=>APP.exit()}
 })();
 </script></body></html>

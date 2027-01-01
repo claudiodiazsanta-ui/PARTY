@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060720"><title>Nuestras canciones</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;max-width:600px;min-height:100vh;background:linear-gradient(#0c1146,#060720) fixed;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px 50px}
-h1{font-size:28px;margin:0 0 6px}p{color:#c3cdfa;line-height:1.4}input[type=text]{width:100%;font:700 18px system-ui;border:0;border-radius:14px;padding:13px;margin:6px 0;color:#12143c;background:#fff}
-button,.sub{display:block;width:100%;text-align:center;font:800 18px system-ui;color:#fff;background:rgba(44,66,170,.65);border:2px solid rgba(120,160,255,.4);border-radius:18px;padding:15px;margin:8px 0;cursor:pointer}.p{background:linear-gradient(90deg,#0aa5e6,#5a35f0)}
+@font-face{font-family:Lilita;src:url(../../comun/letras/lilita.woff2) format('woff2');font-display:swap}@font-face{font-family:Baloo;src:url(../../comun/letras/baloo.woff2) format('woff2');font-weight:400 800;font-display:swap}
+
+*{box-sizing:border-box}body{margin:0 auto;max-width:600px;min-height:100vh;background:linear-gradient(#0c1146,#060720) fixed;color:#fff;font-family:Baloo,system-ui,-apple-system,Roboto,sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px 50px}
+h1{font-size:28px;margin:0 0 6px}p{color:#c3cdfa;line-height:1.4}input[type=text]{width:100%;font:700 18px Baloo,system-ui;border:0;border-radius:14px;padding:13px;margin:6px 0;color:#12143c;background:#fff}
+button,.sub{display:block;width:100%;text-align:center;font:800 18px Baloo,system-ui;color:#fff;background:rgba(44,66,170,.65);border:2px solid rgba(120,160,255,.4);border-radius:18px;padding:15px;margin:8px 0;cursor:pointer}.p{background:linear-gradient(90deg,#0aa5e6,#5a35f0)}
 .c{background:rgba(20,30,100,.7);border-radius:18px;padding:13px;margin:10px 0}.c b{font-size:18px;overflow-wrap:anywhere}.c small{color:#aebcff;display:block;margin-top:4px;font-size:15px;line-height:1.4}.f{display:grid;grid-template-columns:1fr auto;align-items:center;grid-gap:10px}.f button{width:auto;margin:0;padding:10px 14px}
 .b{height:12px;border-radius:9px;background:#fff2;overflow:hidden;margin-top:9px}.b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10d2ff,#ff45b8)}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+h1,h2{font-family:Lilita,Baloo,system-ui;font-weight:400;letter-spacing:.01em}
 </style></head><body>
-<h1>🎤 Nuestras canciones</h1><p>Elige grabaciones o canciones del móvil. El juego las escucha, prepara el mapa de notas y las guarda <b>solo en la tele</b>. No salen a internet.</p>
+<h1>🎤 Nuestras canciones</h1><p>Elige grabaciones o canciones del móvil. El juego las escucha, prepara el mapa de notas y las guarda <b>solo en la tele</b>. Las que eliges aquí no salen a internet.</p>
 <input type="text" id="tema" maxlength="24" placeholder="Carpeta o tema (ej.: Karaoke, Navidad)" list="ts"><datalist id="ts"></datalist>
 <label class="sub p">➕ Elegir archivos<input type="file" id="fi" multiple accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf,.mov,.mp4"></label>
 <p style="font-size:15px">Notas de Voz del iPhone: abre la grabación, pulsa los tres puntos y «Guardar en Archivos». Luego elígela aquí.</p>
-<div id="cola"></div><h1 style="margin-top:26px;font-size:23px">En la tele</h1><div id="li"></div><button id="vol">⬅️ Volver al juego</button>
+<div id="cola"></div><h1 style="margin-top:26px;font-size:23px">💻 Carpeta del ordenador</h1><p style="font-size:15px">Si habéis preparado la carpeta con el VPS, pega aquí su código una sola vez. La tele bajará las canciones nuevas ella sola.</p><div class="f"><input type="text" id="cod" placeholder="familia:…" autocomplete="off" autocapitalize="off"><button id="enl">Enlazar</button></div><p id="est" style="font-size:16px"></p><button id="des" style="display:none">Desenlazar la carpeta</button><div></div><h1 style="margin-top:26px;font-size:23px">En la tele</h1><div id="li"></div><button id="vol">⬅️ Volver al juego</button>
 <script src="../../comun/red.js"></script><script src="js/mapa.js"></script><script src="js/analizar.js"></script><script src="js/subir.js"></script>
 </body></html>

@@ -62,8 +62,13 @@ async function analizar(x,prog){
   if(mj&&pt[mj]>pt[0]*1.12){const v=sh(mj/4);for(let i=0;i<v.length;i++)beats[i]=v[i];if(beats[beats.length-1]>x.length/44100)beats.pop()}}
  /* ajusta cada pulso al golpe real más cercano */
  let j=0,aj=0;for(let i=0;i<beats.length;i++){while(j<O.length-1&&Math.abs(O[j+1].t-beats[i])<=Math.abs(O[j].t-beats[i]))j++;if(O.length&&Math.abs(O[j].t-beats[i])<.075){beats[i]=O[j].t;aj++}}
+ /* dónde hay música y dónde silencio, cada cuarto de segundo */
+ const A4=Math.max(1,Math.round(HZ/4)),act=[];for(let f=0;f<F;f+=A4){let s=0,c=0;for(let k=f;k<Math.min(F,f+A4);k++){s+=E[k];c++}act.push(s/c)}const a9=act.slice().sort((a,b)=>a-b)[Math.floor(act.length*.9)]||1;
  prog&&prog(1);
- return{golpes:O.map(o=>({t:o.t,f:o.f,p:o.p,s:o.s,w:o.w})),beats,bpm:beats.length>3?Math.round(600*(beats.length-1)/(beats[beats.length-1]-beats[0]))/10:bpm,dur:x.length/44100,regular:beats.length?aj/beats.length:0};
+ return{act:act.map(v=>v>a9*.1?1:0),golpes:O.map(o=>({t:o.t,f:o.f,p:o.p,s:o.s,w:o.w})),beats,bpm:beats.length>3?Math.round(600*(beats.length-1)/(beats[beats.length-1]-beats[0]))/10:bpm,dur:x.length/44100,regular:beats.length?aj/beats.length:0};
 }
+/* mezcla a un canal. Si los dos lados se anulan entre sí (pasa en algunos karaokes), usa solo uno */
+analizar.mono=au=>{const n=au.length,k=au.numberOfChannels,x=new Float32Array(n);let a=0,b=0;const C=[];for(let c=0;c<k;c++)C.push(au.getChannelData(c));for(let c=0;c<k;c++){const y=C[c];for(let i=0;i<n;i++)x[i]+=y[i]/k}
+ if(k>1){for(let i=0;i<n;i+=11){a+=x[i]*x[i];for(let c=0;c<k;c++)b+=C[c][i]*C[c][i]/k}if(a<b*.12)x.set(C[0])}for(let i=0;i<n;i++)if(x[i]!==x[i])x[i]=0;return x};
 g.Analizar=analizar;if(typeof module!=='undefined')module.exports={analizar};
-})(typeof window!=='undefined'?window:globalThis);
+})(typeof self!=='undefined'?self:globalThis);

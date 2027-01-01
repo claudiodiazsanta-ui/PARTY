@@ -1,0 +1,21 @@
+# Historial
+
+## 2.1 (versionCode 13)
+- Modos competición y supervivencia; cuatro formas de ganar; «listos» y semáforo.
+- Pausa para todos, guardar a mitad de canción, volver sin quien falte.
+- 13 escenarios que reaccionan a los toques, público que baila, letras propias, clasificación animada, avisos de racha.
+- Foto en el personaje. Carpeta del ordenador sincronizada por el VPS.
+- Análisis más fuerte: grabaciones flojas, saturadas, con canales invertidos o con silencios.
+
+## 2.0 (versionCode 12)
+Menú de juegos, Ritmo en Familia y servidor dentro de la app. El Party sigue en v25.
+
+## Fallos que enseñaron algo
+| Fallo | Lección |
+|---|---|
+| Al recargar la tele, los móviles seguían con la hora vieja | Identificar cada arranque con un número de sesión |
+| Un fallo en un adorno podía congelar la partida | El dibujo va protegido aparte del juego |
+| La feria daba error con algunas canciones: una función de dibujo se llamaba igual que el pulso | No repetir nombres entre datos y funciones |
+| El velo oscuro de «listos» se quedaba durante la canción | Probar el camino completo, no solo la demostración |
+| «Seguir sin esa persona» se volvía a preguntar en cada canción | Lo decidido se guarda con la partida |
+| La prueba del servidor tardaba 90 s en acabar | Simular el corte real, no un móvil parado |

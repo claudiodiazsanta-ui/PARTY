@@ -44,6 +44,9 @@ function Juez(notas,nivel){
    o.pts=Math.max(0,Math.round(10000*s/Math.max(1,N.length)-extras*20));
    return st=o;
   },
+  /* guardar a medias y seguir otro día: un signo por nota. Lo que estaba en el aire al parar no se cuenta como fallo */
+  saca(tp){return{r:N.map(n=>n.r!==null?n.r:n.t>=tp?'-':n.k===2&&n.q?n.q:n.k===3?Math.max(1,raf(n)):2).join(''),x:extras}},
+  mete(r,x){for(let i=0;i<N.length&&i<r.length;i++)if(r[i]!=='-'){const n=N[i];n.r=Math.min(3,+r[i]||0);if(n.k===2){n.q=n.r||1;n.fin=0}if(n.k===3)n.av=1}extras=x|0;sucio=true},
   desvio(){if(dts.length<12)return null;const a=dts.slice().sort((x,y)=>x-y);return a[a.length>>1]}
  };
  return J;

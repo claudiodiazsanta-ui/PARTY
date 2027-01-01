@@ -10,5 +10,7 @@ exports.monta=async(puerto,dir)=>{const c=fs.mkdtempSync(path.join(os.tmpdir(),'
   async tele(o){const x=await nav.newContext({viewport:{width:960,height:540},userAgent:TV,...o});const pg=await x.newPage();mira(pg,'tele');await pg.goto(B+'juegos/ritmo/?tv=1');return pg},
   async movil(n,nv,o){const x=await nav.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,...o});await x.addInitScript(([n,nv])=>{window.SEGUIR_PRUEBA=1;if(!localStorage.rt_yo&&n)localStorage.rt_yo=JSON.stringify({n,a:'e:🦊',nv})},[n,nv||'f']);const pg=await x.newPage();mira(pg,n);await pg.goto(B);return pg},
   async fin(){await nav.close();p.kill()}}};
+/* de la sala a la canción: escenario, listos y empezar */
+exports.arranca=async(tv,M,esc)=>{const z=exports.sleep,P=exports.pulsa;await P(tv,'jugar');await z(300);await P(tv,'esc',esc||'galaxia');await z(500);for(const p of M)await p.click('.listo');await z(250);await P(tv,'go')};
 exports.pulsa=(pg,a,v)=>pg.evaluate(([a,v])=>{const b=[...document.querySelectorAll('[data-a="'+a+'"]')].find(x=>v===undefined||x.dataset.v===v);if(!b)throw new Error('no está el botón '+a+' '+v);b.click()},[a,v]);
 let ok=0,mal=0;exports.es=(c,t,x)=>{c?ok++:mal++;console.log((c?'  ✔ ':'  ✘ ')+t+(x!==undefined?'  ['+x+']':''))};exports.total=()=>{console.log(mal?'FALLAN '+mal:'TODO BIEN ('+ok+')');process.exitCode=mal?1:0};

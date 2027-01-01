@@ -1,0 +1,46 @@
+/* Carpeta del ordenador → VPS → tele. Baja las canciones nuevas, prepara su mapa y las deja guardadas: luego se juega sin internet */
+(function(){
+const {nget,sset,sdel,json,uid}=FAMJ,enc=new TextEncoder(),H={'X-Familia':'1'};
+const hex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+const lee=c=>{const m=/^familia:([A-Za-z0-9.-]{3,80}):(\d{2,5}):([A-Za-z0-9]{20,64})$/.exec(String(c||'').replace(/\s/g,''));return m?{u:'http://'+m[1]+':'+m[2],k:m[3]}:null};
+function corta(ms){const a=window.AbortController?new AbortController():null,t=setTimeout(()=>a&&a.abort(),ms);return{s:a?a.signal:undefined,fin(){clearTimeout(t)}}}
+async function pide(v,ruta,ms){const c=corta(ms);try{const t=(await(await fetch(v.u+'/hora',{cache:'no-store',signal:c.s})).text()).trim();const k=await crypto.subtle.importKey('raw',enc.encode(v.k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const f=hex(await crypto.subtle.sign('HMAC',k,enc.encode('GET\n'+ruta+'\n'+t+'\n')));const r=await fetch(v.u+ruta,{cache:'no-store',signal:c.s,headers:{'X-Hora':t,'X-Firma':f}});if(r.status===403)throw new Error('clave');if(!r.ok)throw new Error('http');return new Uint8Array(await r.arrayBuffer())}finally{c.fin()}}
+const nombre=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))).normalize('NFC')};
+const pon=async(f,b)=>{const r=await fetch('/canciones/'+f,{method:'PUT',headers:H,body:b});if(!r.ok)throw new Error(r.status===507?'sitio':'tele')};
+const limpio=(s,n)=>s.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
+function analiza(x){return new Promise((ok,no)=>{const w=new Worker('js/trabajador.js'),t=setTimeout(()=>{w.terminate();no(new Error('mapa'))},240000),f=()=>{clearTimeout(t);w.terminate()};w.onmessage=e=>{f();e.data.ok?ok(e.data):no(new Error('mapa'))};w.onerror=()=>{f();no(new Error('mapa'))};w.postMessage(x.buffer,[x.buffer])})}
+/* op: {libre() ¿se puede trabajar ahora?, di(texto), cambio()} */
+window.Sincro=function(op){
+ let activo=false;const S={txt:'',
+  get puesto(){return !!lee(nget('rt_vps'))},
+  pon(c){if(!c){sdel('rt_vps');sdel('rt_vps_mal');S.di('');return true}if(!lee(c))return false;sset('rt_vps',String(c).replace(/\s/g,''));sdel('rt_vps_mal');S.ya();return true},
+  di(t){S.txt=t;op.di(t)},
+  async ya(){
+   const v=lee(nget('rt_vps'));if(!v||activo||!window.FAMILIA)return;activo=true;let nuevas=0;
+   try{
+    S.di('Mirando si hay canciones nuevas…');const L=new TextDecoder().decode(await pide(v,'/lista',20000)).split('\n').map(l=>l.split(' ')).filter(l=>l.length===3&&/^[A-Za-z0-9_-]{4,700}$/.test(l[0])&&/^[0-9a-f]{64}$/.test(l[1]));
+    const hay={};for(const id of await(await fetch('/canciones/',{cache:'no-store'})).json())try{const m=await(await fetch('/canciones/'+id+'.meta',{cache:'no-store'})).json();if(m.vps)hay[m.vps]={id,h:m.h}}catch(e){}
+    const mal=json('rt_vps_mal',{}),remoto={};L.forEach(l=>remoto[l[0]]=l[1]);for(const b in mal)if(mal[b]!==remoto[b])delete mal[b];
+    /* lo que se quita de la carpeta se quita de la tele; con la carpeta vacía no se borra nada */
+    if(L.length)for(const b in hay)if(!remoto[b]){await fetch('/canciones/'+hay[b].id,{method:'DELETE',headers:H});nuevas++}
+    const F=L.filter(l=>!mal[l[0]]&&!(hay[l[0]]&&hay[l[0]].h===l[1]));let i=0;
+    for(const [b,h] of F){
+     while(!op.libre())await new Promise(r=>setTimeout(r,1500));
+     const ruta=nombre(b).split('/'),ti=limpio(ruta.pop().replace(/\.[^.]+$/,'').replace(/_/g,' '),40)||'Canción',tema=limpio(ruta[0]||'',24)||'De casa';S.di('Preparando '+(++i)+' de '+F.length+': '+ti);
+     try{const d=await pide(v,'/a/'+b,600000);if(hex(await crypto.subtle.digest('SHA-256',d))!==h)throw new Error('cortada');
+      while(!op.libre())await new Promise(r=>setTimeout(r,1500));
+      let au;try{au=await new Promise((ok,no)=>{const p=new OfflineAudioContext(1,1,44100).decodeAudioData(d.buffer.slice(0),ok,no);if(p&&p.catch)p.catch(no)})}catch(e){throw new Error('formato')}
+      const n=au.length,x=Analizar.mono(au);au=null;
+      if(n<44100*12||n>44100*600)throw new Error('duracion');const a=await analiza(x);if(a.n.f.length<8)throw new Error('mapa');
+      const id=hay[b]?hay[b].id:uid(10),meta={titulo:ti,tema,dur:+a.dur.toFixed(1),bpm:a.bpm,vps:b,h,ext:'aud'};
+      await pon(id+'.aud',d);await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:a.beats,n:a.n},meta)));await pon(id+'.meta',JSON.stringify(meta));nuevas++;op.cambio();
+     }catch(e){if(/formato|duracion|mapa/.test(e.message))mal[b]=h;else throw e}
+    }
+    sset('rt_vps_mal',JSON.stringify(mal));const m=Object.keys(mal).map(b=>nombre(b).split('/').pop());S.di('✅ Carpeta al día: '+(L.length-m.length)+' canciones'+(m.length?'. No he podido usar: '+m.slice(0,3).join(', ')+(m.length>3?'…':''):''));if(nuevas)op.cambio();
+   }catch(e){S.di(e.message==='clave'?'❌ El código de la carpeta no es correcto':e.message==='sitio'?'❌ La tele no tiene sitio libre':'⚠️ No conecto con el VPS. Se puede jugar con las canciones ya guardadas')}
+   activo=false;
+  }};
+ return S;
+};
+})();

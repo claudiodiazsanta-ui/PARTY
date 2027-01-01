@@ -9,7 +9,7 @@ const {monta,es,total,sleep}=require('./comun.js'),net=require('net'),fs=require
  const b=Buffer.alloc(9e6,7);es((await fetch(B+'canciones/abcdefgh.wav',{method:'PUT',headers:H,body:b})).status===200,'sube una canción');es((await(await fetch(B+'canciones/')).json()).length===0,'a medio subir no aparece');
  await fetch(B+'canciones/abcdefgh.meta',{method:'PUT',headers:H,body:'{"titulo":"x"}'});es((await(await fetch(B+'canciones/')).json())[0]==='abcdefgh','completa sí aparece');es(Buffer.from(await(await fetch(B+'canciones/abcdefgh.wav')).arrayBuffer()).equals(b),'se descarga idéntica');
  es((await fetch(B+'canciones/..%2fx.wav',{method:'PUT',headers:H,body:'x'}).catch(()=>({status:0}))).status!==200,'nombre raro rechazado');
- await crudo('PUT /canciones/cortadaaa.wav HTTP/1.1\r\nHost: x\r\nX-Familia: 1\r\nContent-Length: 5000\r\n\r\nabc');await sleep(200);es(!fs.readdirSync(m.dir).some(f=>/cortada/.test(f)),'una subida cortada no deja restos');
+ await new Promise(k=>{const s=net.connect(pt,'127.0.0.1',()=>s.write('PUT /canciones/cortadaaa.wav HTTP/1.1\r\nHost: x\r\nX-Familia: 1\r\nContent-Length: 5000\r\n\r\nabc'));s.on('error',()=>{});setTimeout(()=>{s.destroy();k()},400)});await sleep(400);es(!fs.readdirSync(m.dir).some(f=>/cortada/.test(f)),'una subida cortada no deja restos');
  await fetch(B+'canciones/abcdefgh',{method:'DELETE',headers:H});es(fs.readdirSync(m.dir).length===0,'borra');
  /* 8 móviles: 6 descargas a la vez cada uno, mantienen la conexión abierta y además el canal de juego */
  const as=['','comun/red.js','juegos/ritmo/js/juez.js','juegos/ritmo/js/pista.js','juegos/ritmo/js/mando.js','juegos/ritmo/canciones/orbita.mp3'];

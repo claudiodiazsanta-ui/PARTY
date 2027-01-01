@@ -18,9 +18,16 @@ function rafagas(O){
   i=j+1}
  return R;
 }
-function montar(O,beats,dur){
+/* huecos largos con música pero sin golpes claros (voz, cuerdas): se rellenan con el compás para que nadie se quede mirando */
+function rellena(N,k,O,beats,dur,act){
+ const mx={f:5,m:3.6,d:2.8,x:2.2}[k],paso={f:1.15,m:.8,d:.52,x:.42}[k],suena=t=>act[Math.min(act.length-1,Math.floor(t*4))],L=N.slice().sort((a,b)=>a[0]-b[0]);let fin=Math.min(1.5,dur),out=[],z=0;
+ L.concat([[dur-.6,0,0]]).forEach(n=>{if(n[0]-fin>mx){let u=fin;beats.forEach(b=>{if(b<fin+.45||b>n[0]-.45||b-u<paso*.93||!suena(b))return;let t=b,d=.07;O.forEach(o=>{if(Math.abs(o.t-b)<d){d=Math.abs(o.t-b);t=o.t}});if(t-u<paso*.85)return;out.push([t,0,z=z===0?2:z===2&&k!=='f'?1:0]);u=t})}fin=Math.max(fin,n[0]+(n[3]||0))});
+ return N.concat(out);
+}
+function montar(O,beats,dur,act){
  O=O.slice().sort((a,b)=>a.t-b.t).filter(o=>o.t>.8&&o.t<dur-.3);metrica(O,beats);
  O.forEach((o,i)=>{const v=O.slice(Math.max(0,i-14),i+15).map(x=>x.p).sort((a,b)=>a-b);const k=v.filter(x=>x<o.p).length+v.filter(x=>x===o.p).length/2;o.z=k/v.length<.38?0:k/v.length>.64?2:1});
+ if(beats.length<4&&O.length>3){const P=O.filter(o=>o.f>.3).map(o=>o.t);beats=P.filter((t,i)=>!i||t-P[i-1]>.3)}
  const RAF=rafagas(O),out={};
  for(const k in NIV){
   const c=NIV[k],ocup=[],N=[];
@@ -41,9 +48,11 @@ function montar(O,beats,dur){
    if(gp<.3&&p!==null&&(z===p||z===1))z=p===0?2:0;             /* rápido: una mano y la otra, que es lo cómodo */
    else if(z===p&&p===pp&&gp<1.5)z=z===0?2:0;
    N.push([o.t,0,z]);pp=p;p=z});
-  out[k]=N.sort((a,b)=>a[0]-b[0]).map(n=>{const a=[+n[0].toFixed(3),n[1],n[2]];if(n[1]>1)a.push(+n[3].toFixed(3));if(n[1]===3)a.push(n[4]);return a});
+  out[k]=(act?rellena(N,k,O,beats,dur,act):N).sort((a,b)=>a[0]-b[0]).map(n=>{const a=[+n[0].toFixed(3),n[1],n[2]];if(n[1]>1)a.push(+n[3].toFixed(3));if(n[1]===3)a.push(n[4]);return a});
  }
  return out;
 }
-g.Mapa={montar};if(typeof module!=='undefined')module.exports={montar};
-})(typeof window!=='undefined'?window:globalThis);
+/* comprobación: qué parte de las notas cae justo sobre un golpe real de la música */
+const cuadra=(n,O)=>{let c=0,T=0;n.m.forEach(x=>{T++;if(O.some(o=>Math.abs(o.t-x[0])<.012))c++});return T?Math.round(100*c/T):0};
+g.Mapa={montar,cuadra};if(typeof module!=='undefined')module.exports={montar,cuadra};
+})(typeof self!=='undefined'?self:globalThis);

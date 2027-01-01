@@ -5,12 +5,12 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 async function lista(){
  if(!hay){$('#li').innerHTML='<p>Abre esta página con el QR de la tele para poder guardar canciones.</p>';return}
  LI=[];try{for(const id of await(await fetch('/canciones/',{cache:'no-store'})).json())try{LI.push(Object.assign(await(await fetch('/canciones/'+id+'.meta',{cache:'no-store'})).json(),{id}))}catch(e){}}catch(e){$('#li').innerHTML='<p>No encuentro la tele. ¿Está la app abierta?</p>';return}
- $('#li').innerHTML=LI.length?LI.map(c=>'<div class="c f"><div><b>'+esc(c.titulo)+'</b><small>'+esc(c.tema)+' · '+mmss(+c.dur||0)+'</small></div><button data-b="'+c.id+'">🗑️</button></div>').join(''):'<p>Todavía no hay canciones vuestras.</p>';
+ $('#li').innerHTML=LI.length?LI.map(c=>'<div class="c f"><div><b>'+esc(c.titulo)+'</b><small>'+esc(c.tema)+' · '+mmss(+c.dur||0)+(c.vps?' · 💻 carpeta':'')+'</small></div>'+(c.vps?'':'<button data-b="'+c.id+'">🗑️</button>')+'</div>').join(''):'<p>Todavía no hay canciones vuestras.</p>';
  $('#ts').innerHTML=LI.map(c=>c.tema).filter((t,i,a)=>a.indexOf(t)===i).map(t=>'<option value="'+esc(t)+'">').join('');
 }
 async function abre(f){
  const b=await f.arrayBuffer(),OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new OC(1,1,44100),au=await new Promise((ok,no)=>{const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)});
- const n=au.length,x=new Float32Array(n);for(let k=0;k<au.numberOfChannels;k++){const d=au.getChannelData(k);for(let i=0;i<n;i++)x[i]+=d[i]/au.numberOfChannels}
+ const n=au.length,x=Analizar.mono(au);
  if(au.sampleRate!==44100){const m=Math.floor(n*44100/au.sampleRate),y=new Float32Array(m),r=au.sampleRate/44100;for(let i=0;i<m;i++){const p=i*r,j=p|0;y[i]=x[j]+((x[j+1]||0)-x[j])*(p-j)}return y}return x;
 }
 /* se manda sin comprimir: así la tele oye exactamente las mismas milésimas que se han analizado */
@@ -23,14 +23,19 @@ async function una(t){
  try{
   di('Abriendo…',.04);let x;try{x=await abre(t.f)}catch(q){throw new Error('Este móvil no puede abrir ese archivo. Prueba con m4a, mp3 o wav')}
   const dur=x.length/44100;if(dur<12)throw new Error('Es muy corta: hacen falta al menos 12 segundos');if(dur>600)throw new Error('Es muy larga: como mucho 10 minutos');
-  const a=await Analizar(x,p=>di('Escuchando la canción y buscando el ritmo…',.05+p*.5)),n=Mapa.montar(a.golpes,a.beats,a.dur);if(n.f.length<8)throw new Error('No encuentro golpes claros en esta grabación');
+  const a=await Analizar(x,p=>di('Escuchando la canción y buscando el ritmo…',.05+p*.5)),n=Mapa.montar(a.golpes,a.beats,a.dur,a.act);if(n.f.length<8)throw new Error('No encuentro golpes claros en esta grabación');
   const id=uid(10),meta={titulo:t.ti,tema:t.tema,dur:+dur.toFixed(1),bpm:a.bpm};
   await pon(id+'.wav',wav(x),p=>di('Mandando a la tele… '+Math.round(p*100)+'%',.55+p*.42));await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:a.beats.map(b=>+b.toFixed(3)),n},meta)));await pon(id+'.meta',JSON.stringify(meta));
-  di('✅ Lista. Notas: fácil '+n.f.length+', medio '+n.m.length+', difícil '+n.d.length+', experto '+n.x.length+(a.regular<.5?'. El ritmo es muy libre: el mapa sigue la voz más que el compás.':''),1);lista();
+  di('✅ Lista. Notas: fácil '+n.f.length+', medio '+n.m.length+', difícil '+n.d.length+', experto '+n.x.length+'. El '+Mapa.cuadra(n,a.golpes)+' % cae justo sobre un golpe de la música'+(a.regular<.5?'. El ritmo es muy libre: el mapa sigue la voz más que el compás.':''),1);lista();
  }catch(q){di('❌ '+q.message,0)}
 }
 async function marcha(){if(ocupado)return;ocupado=true;while(cola.length)await una(cola.shift());ocupado=false}
 $('#fi').addEventListener('change',e=>{const tema=$('#tema').value.trim()||'De casa';for(const f of e.target.files){const ti=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().slice(0,40)||'Canción',el=document.createElement('div');el.className='c';el.innerHTML='<b>'+esc(ti)+'</b><small>En cola…</small><div class="b"><i></i></div>';$('#cola').appendChild(el);cola.push({f,ti,tema,el})}e.target.value='';if(!hay){alert('Abre esta página con el QR de la tele');return}marcha()});
 $('#li').addEventListener('click',async e=>{const b=e.target.closest('[data-b]');if(!b)return;const c=LI.find(x=>x.id===b.dataset.b);if(!confirm('¿Borrar «'+c.titulo+'» de la tele?'))return;await fetch('/canciones/'+c.id,{method:'DELETE',headers:cab}).catch(()=>{});lista()});
+/* enlace con la carpeta del ordenador: el código va directo a la tele, por la wifi */
+let mq=null,T='';(async()=>{if(!hay)return;let e=null;try{e=await(await fetch('/estado',{cache:'no-store'})).json()}catch(x){}if(!e||!e.sala){$('#est').textContent='Abre Ritmo en la tele para enlazar la carpeta.';return}T='pfam1/'+e.sala+'/ritmo/';
+ mq=FAMJ.MQ(FAMILIA.ws,'c'+uid(8),{msg(t,p){let m;try{m=JSON.parse(p)}catch(x){return}$('#est').textContent=m.t||'';$('#des').style.display=m.on?'block':'none';if(/^✅/.test(m.t))lista()}});mq.sub([T+'vps'])})();
+const vps=c=>{if(!mq||!mq.pub(T+'h',JSON.stringify({id:'canciones',vps:c})))$('#est').textContent='No hay conexión con la tele. ¿Está abierto Ritmo?'};
+$('#enl').onclick=()=>{const c=$('#cod').value.trim();if(c){$('#cod').value='';vps(c)}};$('#des').onclick=()=>{if(confirm('¿Desenlazar? Las canciones ya guardadas se quedan en la tele.'))vps('')};
 $('#vol').onclick=()=>location.replace('/');lista();
 })();

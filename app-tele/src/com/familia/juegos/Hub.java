@@ -37,7 +37,7 @@ public class Hub {
 
     static final int MAX = 1000000, MAX_CONN = 140;
     static final long MAX_SONG = 130000000L;
-    static final Pattern FILE = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}"), SONG = Pattern.compile("[a-z0-9]{6,16}\\.(wav|json|meta)");
+    static final Pattern FILE = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}"), SONG = Pattern.compile("[a-z0-9]{6,16}\\.(wav|aud|json|meta)");
     static final Pattern TOPIC = Pattern.compile("pfam1/[A-Z0-9]{6}/[A-Za-z0-9/]{1,60}");
     final Source src;
     final Set<Client> clients = new HashSet<Client>();
@@ -48,7 +48,7 @@ public class Hub {
     ServerSocket ss;
     int port, open;
 
-    public Hub(Source s, File songs) { src = s; this.songs = songs; if (songs != null) songs.mkdirs(); }
+    public Hub(Source s, File songs) { src = s; this.songs = songs; if (songs != null) { songs.mkdirs(); String[] l = songs.list(); if (l != null) for (String x : l) if (x.endsWith(".part")) new File(songs, x).delete(); } }
 
     public boolean start(int from) {
         for (int p = from; p < from + 8; p++) {
@@ -198,7 +198,7 @@ public class Hub {
             if (mine && songs != null && path.startsWith("/canciones/")) {
                 String f = path.substring(11);
                 if (m.equals("DELETE") && f.matches("[a-z0-9]{6,16}")) {
-                    for (String x : new String[]{".meta", ".json", ".wav"}) new File(songs, f + x).delete();
+                    for (String x : new String[]{".meta", ".json", ".wav", ".aud"}) new File(songs, f + x).delete();
                     reply(out, m, 200, js, "{}".getBytes("UTF-8"));
                     return true;
                 }
