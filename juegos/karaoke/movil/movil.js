@@ -34,12 +34,19 @@ function conecta(){
 let casa='',tr=0;const red=()=>{const no=!(hay||muerta||!SALA),r=$('#red');r.style.display=no?'block':'none';clearTimeout(tr);r.textContent='Sin conexión con la tele. Lo estoy intentando…';if(no&&casa)tr=setTimeout(()=>{r.innerHTML='¿La tele ya no está en el karaoke?<br><a href="'+casa+'" style="display:inline-block;margin-top:8px;background:#fff;color:#14123f;border-radius:12px;padding:8px 16px;text-decoration:none">🎮 Ir a los demás juegos</a>'},5000)};
 function presenta(){if(YO)manda({hola:{n:YO.n,a:YO.a,nv:YO.nv,mic:MI.on?1:0}});else manda({hola:{}});RJ.limpia();for(let i=0;i<8;i++)setTimeout(pin,80+i*90);if(!directa())enlaza()}
 /* conexión directa (WebRTC), sin servidores de terceros: solo vale dentro de la misma wifi, que es lo que queremos */
+/* el navegador de la tele esconde su dirección con un nombre «.local» que muchos móviles no saben resolver; entonces todo daría la vuelta por internet.
+   La tele ya dice dónde está (ST.hub), así que se prueba también con su dirección de verdad */
+const LOCAL=/ [0-9a-f-]{36}\.local /gi,ipTele=()=>{const q=/^http:\/\/([0-9.]{7,15}):/.exec(ST&&ST.hub||casa||'');return q?q[1]:''};
+function candidato(p,c){p.addIceCandidate(c).catch(()=>{});const t=String(c.candidate||'');if(t.search(LOCAL)<0)return;const ip=ipTele();if(ip)p.addIceCandidate(Object.assign({},c,{candidate:t.replace(LOCAL,' '+ip+' ')})).catch(()=>{});else(p.faltan=p.faltan||[]).push(c)}
+function conIp(){const p=pc,ip=ipTele();if(!p||!ip||!p.listo||!p.faltan)return;p.faltan.splice(0).forEach(c=>p.addIceCandidate(Object.assign({},c,{candidate:c.candidate.replace(LOCAL,' '+ip+' ')})).catch(()=>{}))}
+/* mientras no haya conexión directa se sigue intentando: seguido al principio, luego cada 30 segundos */
+let inte=0,ult=0;setInterval(()=>{if(directa()){inte=0;return}if(!hay||document.hidden||!window.RTCPeerConnection)return;const n=performance.now();if(n-ult<(inte<4?5000:30000))return;inte++;enlaza()},1000);
 async function enlaza(){
- if(!window.RTCPeerConnection)return;if(pc)try{pc.close()}catch(e){}dc=null;let p;try{p=pc=new RTCPeerConnection({iceServers:[]})}catch(e){return}
+ if(!window.RTCPeerConnection)return;ult=performance.now();if(pc)try{pc.close()}catch(e){}dc=null;let p;try{p=pc=new RTCPeerConnection({iceServers:[]})}catch(e){return}
  const d=p.createDataChannel('n',{ordered:false,maxRetransmits:2});d.onopen=()=>{if(p!==pc)return;dc=d;vu=performance.now();RJ.limpia();for(let i=0;i<8;i++)setTimeout(pin,i*60)};d.onclose=()=>{if(dc===d){dc=null;RJ.limpia()}};d.onmessage=e=>{if(dc===d)vu=performance.now();try{llega(JSON.parse(e.data))}catch(x){}};
  try{const tr=p.addTransceiver('audio',{direction:'sendonly'});p.env=tr.sender;voz()}catch(e){}
  p.onicecandidate=e=>{if(p===pc&&e.candidate)manda({ice:e.candidate.toJSON?e.candidate.toJSON():e.candidate})};
- p.oniceconnectionstatechange=()=>{if(p===pc&&/failed|closed/.test(p.iceConnectionState)){dc=null;if(hay)setTimeout(()=>{if(p===pc&&!directa())enlaza()},15000)}};
+ p.oniceconnectionstatechange=()=>{if(p===pc&&/failed|closed/.test(p.iceConnectionState))dc=null};
  try{await p.setLocalDescription(await p.createOffer());if(p===pc)manda({sdp:{type:p.localDescription.type,sdp:p.localDescription.sdp}})}catch(e){}
 }
 /* la voz solo se manda si en la tele han encendido «oír las voces» */
@@ -54,12 +61,12 @@ const mira=()=>{if(document.hidden||muerta)return;esp=600;if(!ws)conecta();else 
 async function llega(m){
  if(!m||typeof m!=='object')return;
  if(m.c!==undefined){RJ.dato(m.c,m.s);z=m.z===undefined?null:m.z;if(m.o)of=m.o;return}
- if(m.sdp&&pc){try{await pc.setRemoteDescription(m.sdp);(pc.cola||[]).forEach(c=>pc.addIceCandidate(c).catch(()=>{}));pc.cola=null;pc.listo=1}catch(e){}return}
- if(m.ice&&pc){if(pc.listo)pc.addIceCandidate(m.ice).catch(()=>{});else(pc.cola=pc.cola||[]).push(m.ice);return}
+ if(m.sdp&&pc){try{await pc.setRemoteDescription(m.sdp);const q=pc;q.listo=1;(q.cola||[]).forEach(c=>candidato(q,c));q.cola=null;/* las que ya venían dentro de la respuesta */String(m.sdp.sdp||'').split(/\r?\n/).forEach(l=>{if(/^a=candidate:/.test(l)&&l.search(LOCAL)>=0)(q.faltan=q.faltan||[]).push({candidate:l.slice(2),sdpMLineIndex:0})});conIp()}catch(e){}return}
+ if(m.ice&&pc){if(pc.listo)candidato(pc,m.ice);else(pc.cola=pc.cola||[]).push(m.ice);return}
  if(m.fam){FAM=m.fam;if(ed)pinta();return}
  if(m.mapa){mapa=m.mapa;mk=m.k;LE.i=-1;return}
  if(m.pru){MI.prueba(m.pru);return}
- if(m.st){const a=ST;ST=m.st;if(/^http:\/\/[0-9.]{7,15}:\d{2,5}\/$/.test(ST.hub||''))casa=ST.hub;if(a&&a.ses!==ST.ses){/* la tele se ha reiniciado */RJ.limpia();enlaza();for(let i=0;i<8;i++)setTimeout(pin,i*70)}voz();const k=ST.can?ST.can.k:'';if(k&&k!==mk&&ST.fase==='juego'&&llega.p!==k){llega.p=k;manda({mapa:k});setTimeout(()=>{if(mk!==k)llega.p=''},2500)}if(!a||JSON.stringify(a)!==JSON.stringify(ST))pinta();return}
+ if(m.st){const a=ST;ST=m.st;if(/^http:\/\/[0-9.]{7,15}:\d{2,5}\/$/.test(ST.hub||''))casa=ST.hub;conIp();if(a&&a.ses!==ST.ses){/* la tele se ha reiniciado */RJ.limpia();enlaza();for(let i=0;i<8;i++)setTimeout(pin,i*70)}voz();const k=ST.can?ST.can.k:'';if(k&&k!==mk&&ST.fase==='juego'&&llega.p!==k){llega.p=k;manda({mapa:k});setTimeout(()=>{if(mk!==k)llega.p=''},2500)}if(!a||JSON.stringify(a)!==JSON.stringify(ST))pinta();return}
 }
 
 /* ---------- el micrófono ---------- */

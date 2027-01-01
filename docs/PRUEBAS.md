@@ -36,6 +36,7 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_karaoke_juez.js` | Puntos, octavas, niveles, reparto de frases, el oído del móvil y los pitidos |
 | `t_karaoke_partida.js` | Tele y móviles con voces hechas por código: afinado, medio tono fuera, tarde, callado y mudo junto a la tele |
 | `t_karaoke_cortes.js` | Sin conexión directa, servidor caído, recargas, permiso negado, quien llega tarde, tele reiniciada |
+| `t_karaoke_directo.js` | El navegador esconde la dirección de la tele: el móvil llega igual por la wifi, y si se corta se rehace |
 | `t_karaoke_red.js` | La wifi parpadea: la conexión se queda muda sin avisar y todos vuelven solos |
 | `t_karaoke_mando.js` | Mando al azar por todas las pantallas; 2, 4 y 8 cantantes en dos tamaños de tele |
 | `t_karaoke_sincronia.js` | Que la palabra se ilumine cuando suena de verdad, midiendo lo que sale por el altavoz |

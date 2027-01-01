@@ -1,5 +1,9 @@
 # Historial
 
+## Página del móvil del karaoke, después de la 2.9.1 (sin cambiar la app)
+- **Conexión directa**: el navegador de la tele esconde su dirección con un nombre «.local» que algunos móviles no resuelven. Entonces todo iba por internet, al contrario que en Ritmo. Ahora el móvil usa también la dirección que dice la tele.
+- Si la conexión directa no sale o se pierde, se sigue intentando. Antes podía no rehacerse nunca.
+
 ## 2.9.1 (versionCode 22)
 Después de la primera prueba del karaoke en familia. Solo cambia el Karaoke.
 - **Cualquier navegador**: el código ya no se borra de la barra, así que el enlace se puede copiar de Chrome a Safari. En el iPhone sale un botón «Abrir en Safari» y, si el micrófono falla, se explica cómo darle permiso en ese navegador.
