@@ -12,10 +12,13 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_app.js` | Menú, calibración y Party con sus partidas antiguas |
 | `t_partida.js grabacion.m4a` | 8 móviles con hasta 200 ms de retardo; móvil y tele cuentan igual |
 | `t_modos.js` | Listos, semáforo, pausa, guardar y volver, competición, supervivencia |
+| `t_ultimo.js` | El último superviviente entero, y moverse por los menús al acabar una canción |
+| `t_voz.py` | Medida de las notas cantadas largas, con una voz inventada (necesita numpy) |
+| `t_largas.js` | El servidor usa esa medida, la guarda y sigue si falla |
 | `t_mando.js 55` | Pulsa el mando al azar y comprueba que nunca se queda clavado |
 | `t_dificil.js` | Grabaciones flojas, saturadas, con silencios, cortas o rotas |
 | `t_carpeta.js` | Carpeta → VPS → tele, con los programas de Mac/Linux y Windows |
-| `t_compas.js` | Canciones inventadas que cambian de velocidad: pulso, botones en su sitio, sin huecos, niveles y recorte |
+| `t_compas.js` | Canciones inventadas que cambian de velocidad: pulso, botones en su sitio, sin huecos, niveles y recorte, arranque, final y notas de mantener |
 | `t_recorte.js` | Duración máxima en una partida: se recuerda, se sigue a medias y aguanta que cambie el mapa |
 | `t_canciones.js carpeta` | Analiza una carpeta de canciones y valora sus mapas |
 | `t_bingo_reglas.js` | Sorteo, cartones, línea, bingo, dinero, apodos y que no falte ninguna grabación |

@@ -2,8 +2,8 @@
    golpe: {t, f fuerza 0-1, p grave→agudo 0-1, s segundos que se mantiene, h cuánto destaca esa nota mantenida, w varios instrumentos a la vez 0-1}
    Todo cae en la rejilla del compás: pulso, medio pulso, cuarto o tresillo. Se reparte compás a compás, según lo intenso que suene cada tramo */
 (function(g){
-/* rit: notas por segundo que se buscan · g: separación mínima · sub: partes del pulso que se usan · lar: parte de la canción con notas largas · jk: rapidez máxima con el mismo dedo */
-const NIV={f:{rit:1.2,g:.44,sub:2,dob:.05,lar:.16,jk:.44},m:{rit:2.1,g:.29,sub:2,dob:.08,lar:.17,jk:.31},d:{rit:3.1,g:.185,sub:4,dob:.11,lar:.16,jk:.31},x:{rit:4.4,g:.115,sub:4,dob:.13,lar:.13,jk:.31}};
+/* rit: notas por segundo que se buscan · g: separación mínima · sub: partes del pulso que se usan · jk: rapidez máxima con el mismo dedo */
+const NIV={f:{rit:1.2,g:.44,sub:2,dob:.05,jk:.44},m:{rit:2.1,g:.29,sub:2,dob:.08,jk:.31},d:{rit:3.1,g:.185,sub:4,dob:.11,jk:.31},x:{rit:4.4,g:.115,sub:4,dob:.13,jk:.31}};
 const red=(v,a,b)=>v<a?a:v>b?b:v;
 /* rejilla: cada pulso partido en 4 (y en 3 donde la música va a tresillos). peso: lo importante que es ese sitio del compás */
 function rejilla(beats,unos,M,O,dur){
@@ -14,11 +14,24 @@ function rejilla(beats,unos,M,O,dur){
   (L>.4&&tr>cu*1.3&&tr>.3?[[0,W,1],[1/3,.3,3],[2/3,.45,3]]:[[0,W,1],[.25,.18,4],[.5,.5,2],[.75,.22,4]]).forEach(([u,w,s])=>{const t=a+L*u;if(t<dur-.15)R.push({t,w,s,c,i,uno:u===0&&pos===0,L})})}
  return R;
 }
+/* Notas largas: solo donde la canción de verdad se queda en una nota.
+   Voz: viene medida de la pista de voz separada (x.voz.l: [empieza, dura, tono, fuerza]); vale aunque la batería siga debajo.
+   Instrumento: una nota que destaca mucho, dura más que el pulso y no tiene golpes encima. Si hay golpes, manda el ritmo */
+function largas(R,O,x,fin){
+ const V=x.voz&&Array.isArray(x.voz.l)?x.voz.l:null,S=x.voz&&x.voz.s||[],L=[],canta=(a,z)=>S.some(s=>s[0]<z-.15&&s[1]>a+.15),cerca=(t,s)=>{let b=null;for(const r of R)if(r.s<=s&&(!b||Math.abs(r.t-t)<Math.abs(b.t-t)))b=r;return b};
+ if(V)V.forEach((v,i)=>{const r=cerca(v[0],4);if(!r||v[0]>fin-.8)return;const a=Math.abs(r.t-v[0])<=.07?r.T:v[0],e=cerca(v[0]+v[1],2),z=Math.abs(e.t-v[0]-v[1])<=.16?e.t:v[0]+v[1],d=Math.min(4.5,z-a);if(d<Math.max(.7,Math.min(1.1,r.L*1.15)))return;
+  const w=V.slice(Math.max(0,i-5),i+6).map(q=>q[2]),k=(w.filter(q=>q<v[2]-.4).length+w.filter(q=>Math.abs(q-v[2])<=.4).length/2)/w.length;L.push({T:a,d,z:k<.38?0:k>.62?2:1,v:d*(.6+v[3])+2})});
+ R.forEach(r=>{const o=r.o;if(!o||r.s>2||o.s<Math.max(.8,r.L*1.4)||o.h<5||r.T>fin-.8||canta(r.T,r.T+Math.min(4,o.s)))return;
+  let f=null;R.forEach(q=>{if(q.s<=2&&q.t>r.t+.6&&q.t-r.t<=Math.min(4,o.s+.1))f=q});if(!f)return;const d=f.t-r.T;let g=0;O.forEach(q=>{if(q.t>r.T+.12&&q.t<f.t-.1)g+=q.f>.42?1:0});if(g/d>.8)return;L.push({T:r.T,d,z:o.z,v:d*(.4+o.f)})});
+ return L.sort((a,b)=>b.v-a.v);
+}
+/* finales de frase: los «1» de compás en los que la voz acaba de callar. Ahí se puede terminar una canción recortada sin cortar a nadie */
+function frases(beats,unos,S){if(!S||!S.length)return[];return unos.map(i=>beats[i]).filter((t,k,U)=>{const c=k?t-U[k-1]:2;let e=-9,n=1e9;for(const s of S){if(s[0]<t+.1&&s[1]>t+.3)return false;if(s[1]<=t+.3)e=Math.max(e,s[1]);else n=Math.min(n,s[0])}return t-e<c*1.3&&n-t>.12&&n-e>c*.45}).map(t=>+t.toFixed(3))}
 function montar(O,beats,dur,act,x){
  x=x||{};O=O.slice().sort((a,b)=>a.t-b.t).filter(o=>o.t>.4&&o.t<dur-.25);
  O.forEach((o,i)=>{const v=O.slice(Math.max(0,i-14),i+15).map(q=>q.p).sort((a,b)=>a-b),k=v.filter(q=>q<o.p).length+v.filter(q=>q===o.p).length/2;o.z=k/v.length<.38?0:k/v.length>.64?2:1});
  if(beats.length<4){const P=O.filter(o=>o.f>.3).map(o=>o.t);beats=P.filter((t,i)=>!i||t-P[i-1]>.3)}
- if(beats.length<4)return{f:[],m:[],d:[],x:[],av:[],fin:dur};
+ if(beats.length<4)return{f:[],m:[],d:[],x:[],av:[],pa:[],fin:dur};
  const M=x.M||4,unos=x.unos&&x.unos.length?x.unos:beats.map((_,i)=>i).filter(i=>i%4===0);
  /* de la primera a la última cosa que suena */
  const suena=t=>!act||act[red(Math.floor(t*4),0,act.length-1)];let ini=0,fin=dur;if(act&&act.some(v=>v)){ini=act.indexOf(1)/4;fin=Math.min(dur,(act.lastIndexOf(1)+1)/4)}ini=Math.max(.5,ini-.1);
@@ -34,22 +47,19 @@ function montar(O,beats,dur,act,x){
  C.forEach((q,i)=>q.I=red((su[i]-q1)/(q9-q1+1e-6),0,1));
  /* avisos: cuando la canción se viene arriba */
  const av=[];for(let i=2;i<C.length-3;i++){const a=(C[i-1].I+C[i-2].I)/2,b=(C[i].I+C[i+1].I+(C[i+2]||C[i]).I)/3;if(b-a>.27&&C[i].t>8&&C[i].t<fin-12&&(!av.length||C[i].t-av[av.length-1]>22))av.push(+C[i].t.toFixed(3))}
- const out={av,fin:+fin.toFixed(2)};
+ const out={av,pa:frases(beats,unos,x.voz&&x.voz.s),fin:+fin.toFixed(2)},H=largas(R,O,x,fin);
  for(const k in NIV){
   const c=NIV[k],N=[],oc=[],libre=t=>oc.every(q=>t<q[0]||t>q[1]);
-  /* notas largas: voz, guitarra o bajo que se quedan sonando. Acaban en un pulso o medio pulso */
-  const H=R.filter(r=>r.o&&r.s<=2&&r.o.s>=Math.max(.5,r.L*1.15)&&r.o.h>3.2&&r.T<fin-.8).map(r=>{
-    let f=null;const mx=Math.min(4,r.o.s+.12);R.forEach(q=>{if(q.s<=2&&q.t>r.t+.48&&q.t-r.t<=mx)f=q});return f?{r,d:f.t-r.T,v:Math.min(2.2,f.t-r.T)*(.5+r.o.f)*Math.min(8,r.o.h)*(r.s===1?1.25:1)}:null}).filter(Boolean).sort((a,b)=>b.v-a.v);
-  let cupo=c.lar*(fin-ini);const aire=Math.max(c.g,.28);
-  H.forEach(h=>{const a=h.r.T,z=a+h.d;if(cupo<=0||!oc.every(q=>z+aire*1.6<q[0]||a>q[1]+aire*1.6))return;/* que no se junten más de tres seguidas */
-   const ce=oc.filter(q=>Math.abs(q[0]-a)<9).length;if(ce>=3)return;oc.push([a-aire*.98,z+aire*.98]);cupo-=h.d;N.push([a,2,h.r.o.z,h.d-.04])});
+  const aire=Math.max(c.g,.28);H.forEach(h=>{const a=h.T,z=a+h.d;if(!oc.every(q=>z+aire*1.3<q[0]||a>q[1]+aire*1.3))return;oc.push([a-aire*.98,z+aire*.98]);N.push([a,2,h.z,h.d-.04]);
+   /* en Difícil y Experto, mientras una mano mantiene, la otra sigue el pulso */
+   if((k==='d'||k==='x')&&h.d>=1.1&&h.z!==1)R.forEach(r=>{if(r.s===1&&r.o&&r.T>a+.34&&r.T<z-.34)N.push([r.T,0,2-h.z])})});
   /* toques, compás a compás: los sitios fuertes primero y, entre ellos, donde de verdad suena algo */
   const T=[];C.forEach(q=>{const u=(q.t-ini)/(fin-ini),I=red((k==='m'?.8:.72)+.4*q.I+.16*u,.7,1.28);let n=Math.max(1,Math.round(c.rit*I*q.d));
    q.R.filter(r=>r.s<=c.sub||r.s===3&&(r.o||k!=='f')).map(r=>({r,v:r.w*(k==='x'?.6:k==='d'?.75:1)+r.v*(k==='f'?.55:.8)+(r.o&&r.o.w>.4?.08:0)-(r.o||r.s===1?0:.35)})).sort((a,b)=>b.v-a.v||a.r.t-b.r.t).forEach(({r,v})=>{
     if(n<=0||v<.3&&k!=='x'||!r.o&&r.s>2||!libre(r.T))return;for(let i=T.length-1;i>=0&&i>T.length-40;i--)if(Math.abs(T[i].T-r.T)<c.g)return;T.push(r);n--})});
   T.sort((a,b)=>a.T-b.T);
   /* nunca un hueco: si pasa más de lo debido sin nota, entra el pulso que toque */
-  const hu={f:1.45,m:.95,d:.8,x:.62}[k];R.forEach(r=>{if(r.s>1&&!(r.s===2&&k!=='f')||!libre(r.T))return;let a=-9,z=1e9;for(const q of T){if(q.T<=r.T&&q.T>a)a=q.T;if(q.T>r.T&&q.T<z)z=q.T}oc.forEach(q=>{if(q[1]<=r.T&&q[1]-aire>a)a=q[1]-aire;if(q[0]>r.T&&q[0]+aire<z)z=q[0]+aire});if(Math.min(z,fin)-Math.max(a,ini-.5)>hu&&r.T-a>=c.g&&z-r.T>=c.g)T.push(r)});
+  const hu={f:1.15,m:.8,d:.66,x:.56}[k];R.forEach(r=>{if(r.s>1&&!(r.s===2&&k!=='f')||!libre(r.T))return;let a=-9,z=1e9;for(const q of T){if(q.T<=r.T&&q.T>a)a=q.T;if(q.T>r.T&&q.T<z)z=q.T}oc.forEach(q=>{if(q[1]<=r.T&&q[1]-aire>a)a=q[1]-aire;if(q[0]>r.T&&q[0]+aire<z)z=q[0]+aire});if(Math.min(z,fin)-Math.max(a,ini-.5)>hu&&r.T-a>=c.g&&z-r.T>=c.g)T.push(r)});
   T.sort((a,b)=>a.T-b.T);
   /* dobles: en golpes fuertes del compás, con tiempo para colocarse */
   const dob=new Set(T.filter((r,i)=>r.o&&r.s===1&&r.w>.8&&r.T-(i?T[i-1].T:-9)>.36&&(i+1<T.length?T[i+1].T:1e9)-r.T>.36&&r.T>ini+(k==='f'?25:10)).sort((a,b)=>(b.o.w+b.o.f+(b.uno?.5:0))-(a.o.w+a.o.f+(a.uno?.5:0))).slice(0,Math.round(T.length*c.dob)));

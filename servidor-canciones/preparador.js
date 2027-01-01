@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 /* El trabajador de las canciones: en cuanto llega una a la carpeta, la deja lista para jugar (sonido ligero con el volumen igualado,
    título, cantante, género y mapa de notas de los cuatro niveles). La tele solo descarga el resultado.
-   Usa el mismo analizador que el juego. Entorno: CARPETA, INDICE (lo escribe carpeta.py), LISTAS, MOTOR (carpeta con analizar.js, mapa.js y etiquetas.js) */
+   Usa el mismo analizador que el juego. Entorno: CARPETA, INDICE (lo escribe carpeta.py), LISTAS, MOTOR (carpeta con analizar.js, mapa.js y etiquetas.js)
+   Opcional, para que las notas largas salgan de lo que se canta: VOZ (python con numpy y onnxruntime) y MODELO. Si falta o falla, la canción se prepara igual sin eso */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process');
 const {CARPETA,INDICE,LISTAS,MOTOR}=process.env,{analizar}=require(path.join(MOTOR,'analizar.js')),{montar,cuadra,solo}=require(path.join(MOTOR,'mapa.js')),Etiquetas=require(path.join(MOTOR,'etiquetas.js'));
-const VERSION='5',ANTES=[];              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
+const VERSION='6',ANTES=[];              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
 const MONO=globalThis.Analizar.mono,sleep=ms=>new Promise(r=>setTimeout(r,ms)),clave=(n,h,v)=>crypto.createHash('sha256').update((v||VERSION)+'\n'+h+'\n'+n).digest('hex').slice(0,40);
+/* dónde se canta y qué notas se mantienen (voz.py). Se guarda por el sonido exacto: aunque cambie el analizador no hay que volver a medirlo */
+const voz=(mp3,sonido)=>new Promise(ok=>{const d=path.join(path.dirname(INDICE),'voz'),f=path.join(d,sonido+'.json');try{const j=JSON.parse(fs.readFileSync(f,'utf8'));if(j.v===1)return ok(j)}catch(e){}
+ const {VOZ,MODELO}=process.env;if(!VOZ||!MODELO||!fs.existsSync(VOZ)||!fs.existsSync(MODELO))return ok(null);let s='';const p=spawn(VOZ,[path.join(__dirname,'voz.py'),mp3,MODELO],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),2400000),no=()=>{clearTimeout(t);console.log('⚠️ no he podido medir la voz: sigo sin ella');ok(null)};
+ /* puede tardar minutos: sigue dando señales de vida */const l=setInterval(()=>{try{fs.writeFileSync(path.join(LISTAS,'latido'),'')}catch(e){}},60000);
+ p.stdout.on('data',b=>s+=b);p.on('error',()=>{clearInterval(l);no()});p.on('close',c=>{clearInterval(l);try{const j=JSON.parse(s);if(c||j.v!==1||!Array.isArray(j.l))throw 0;clearTimeout(t);try{fs.mkdirSync(d,{recursive:true});fs.writeFileSync(f+'.tmp',s);fs.renameSync(f+'.tmp',f)}catch(e){}ok(j)}catch(e){no()}})});
 class Mala extends Error{}
 const ff=(a,max)=>new Promise((ok,no)=>{const p=spawn('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe',...a],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),600000),L=[];let n=0;p.stdout.on('data',b=>{n+=b.length;if(n>max)p.kill('SIGKILL');else L.push(b)});p.on('error',e=>{clearTimeout(t);no(e)});p.on('close',(c,s)=>{clearTimeout(t);n>max?no(new Mala('Es muy larga: como mucho 10 minutos')):c?no(new Mala('El archivo está estropeado o no lleva sonido')):ok(Buffer.concat(L))})});
 /* correcciones.json (opcional, junto al índice): {"archivo.mp3":{"titulo":"…","cantante":"…"}} */
@@ -25,11 +31,12 @@ async function prepara(n,real,id,todos,h){
   /* si solo ha cambiado cómo se leen los nombres, no hace falta analizar otra vez */
   for(const v of ANTES){const a=path.join(LISTAS,clave(n,h,v));if(fs.existsSync(a+'.json')&&fs.existsSync(a+'.mp3')){const j=Object.assign(JSON.parse(fs.readFileSync(a+'.json','utf8')),et);fs.copyFileSync(a+'.mp3',fin+'.mp3');fs.writeFileSync(fin+'.json.tmp',JSON.stringify(j));fs.renameSync(fin+'.json.tmp',fin+'.json');return j}};
   await ff(['-y','-i',f,'-map','0:a:0','-t','601','-map_metadata','-1','-af','loudnorm=I=-15:TP=-1.5','-ar','44100','-ac','2','-c:a','libmp3lame','-b:a','160k',tmp],1e6);
+  const mp=fs.readFileSync(tmp),sonido=crypto.createHash('sha256').update(mp).digest('hex'),V=await voz(tmp,sonido);   /* antes de cargar la canción entera, para no juntar las dos memorias */
   /* se analiza el mp3 ya hecho, no el original: así el mapa cae en la milésima exacta de lo que va a sonar en la tele */
   const b=await ff(['-i','file:'+tmp,'-ac','2','-ar','44100','-f','f32le','-'],600.5*44100*8),m=b.length>>3,I=new DataView(b.buffer,b.byteOffset),A=new Float32Array(m),B=new Float32Array(m);for(let i=0;i<m;i++){A[i]=I.getFloat32(i*8,true);B[i]=I.getFloat32(i*8+4,true)}
   if(m<44100*12)throw new Mala('Es muy corta: hacen falta al menos 12 segundos');
-  const a=await analizar(MONO({length:m,numberOfChannels:2,sampleRate:44100,getChannelData:c=>c?B:A})),q=montar(a.golpes,a.beats,a.dur,a.act,a);if(q.f.length<8)throw new Mala('No encuentro golpes claros en esta grabación');
-  const mp=fs.readFileSync(tmp),j={v:1,...et,dur:+a.dur.toFixed(1),bpm:a.bpm,cuadra:cuadra(q,a.golpes),sonido:crypto.createHash('sha256').update(mp).digest('hex'),beats:a.beats.map(x=>+x.toFixed(3)),unos:a.unos,av:q.av,n:solo(q)};
+  const a=await analizar(MONO({length:m,numberOfChannels:2,sampleRate:44100,getChannelData:c=>c?B:A})),q=montar(a.golpes,a.beats,a.dur,a.act,Object.assign(a,V?{voz:V}:{}));if(q.f.length<8)throw new Mala('No encuentro golpes claros en esta grabación');
+  const j={v:1,...et,dur:+a.dur.toFixed(1),bpm:a.bpm,cuadra:cuadra(q,a.golpes),sonido,beats:a.beats.map(x=>+x.toFixed(3)),unos:a.unos,av:q.av,pa:q.pa,n:solo(q)};
   fs.renameSync(tmp,fin+'.mp3');fs.writeFileSync(fin+'.json.tmp',JSON.stringify(j));fs.renameSync(fin+'.json.tmp',fin+'.json');return j;
  }finally{fs.rmSync(tmp,{force:true})}
 }

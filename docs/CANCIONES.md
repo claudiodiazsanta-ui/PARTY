@@ -31,5 +31,10 @@ En la tele: Ritmo → **Canciones** → QR → elige los archivos → espera al 
 ## Canciones de prueba
 Desde la 2.5 la app no lleva canciones: solo salen las de la familia. Las nueve libres de antes (cuatro propias y cinco de Kevin MacLeod, CC BY 4.0) están en `pruebas/canciones/` y solo las usan las pruebas. Créditos en `pruebas/canciones/CREDITOS.md`.
 
+## Notas de mantener (desde la 2.6)
+`voz.py` separa la voz con un modelo libre (`UVR_MDXNET_9482.onnx`, proyecto Ultimate Vocal Remover) y apunta en qué segundos se canta y qué notas se mantienen. Solo guarda esos números, en `voz/` junto al índice, por el sonido exacto de la canción. Todo ocurre en el propio servidor. Necesita un python con `numpy` y `onnxruntime`, y las variables `VOZ` y `MODELO` en `preparador.js`; sin ellas la canción se prepara igual, con las notas largas de los instrumentos. Tarda unos minutos por canción nueva.
+
+Se probó a usar letras sincronizadas de internet: en varias canciones iban hasta tres segundos desplazadas, así que se mide la voz directamente.
+
 ## Carátulas y nombres
 `carpeta.py` busca cada canción nueva y guarda `fichas.json` y `caratulas/` junto a su índice. Las que no encuentra se vuelven a mirar a la semana. Lo escrito a mano en `correcciones.json` manda siempre. Se apaga con `CARATULAS=0`.

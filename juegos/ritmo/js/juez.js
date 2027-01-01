@@ -51,14 +51,19 @@ function Juez(notas,nivel){
  };
  return J;
 }
-/* Canción a medida: la deja en «max» segundos como mucho, acabando justo en un «1» de compás con un golpe final de las dos manos.
+/* Canción a medida: las primeras notas llegan unos 4 segundos después de que empiece la música, para situarse.
+   La deja en «max» segundos como mucho, acabando donde termina una frase de la canción (o en un «1» de compás): las notas se van espaciando y cierra un golpe final de las dos manos.
    Además, las ráfagas de los mapas antiguos pasan a ser toques sueltos. La tele y los móviles lo calculan igual */
 function Corta(mapa,max){
  const B=mapa.beats||[],U=(mapa.unos||B.map((_,i)=>i).filter(i=>i%4===0)).map(i=>B[i]).filter(t=>t!==undefined),n={},GX={f:.44,m:.3,d:.2,x:.14};let fin=0,corte=0;
  for(const k in mapa.n){if(!Array.isArray(mapa.n[k])||!GX[k])continue;const L=[];mapa.n[k].forEach(a=>{if(a[1]!==3){L.push(a);return}const c=Math.max(2,Math.min(a[4]||9,Math.floor(a[3]/GX[k])+1));for(let i=0;i<c;i++)L.push([+(a[0]+a[3]*i/(c-1)).toFixed(3),0,i%2*2])});n[k]=L;const u=L[L.length-1];if(u)fin=Math.max(fin,u[0]+(u[1]===2?u[3]:0))}
- if(max&&fin>max+10){let b=-1;U.forEach(t=>{if(t<=max-1&&t>max*.8)b=t});const S=(mapa.av||[]).filter(t=>t<=max-1&&t>max-16);if(S.length)b=S[S.length-1];if(b<0)b=max-1;corte=b;
+ if(mapa.dur>45){let a=U.filter(t=>t>=3.7&&t<=5.6)[0];if(a===undefined)a=4;for(const k in n)n[k]=n[k].filter(x=>x[0]>=a-.06)}
+ if(max&&fin>max+10){let b=-1;U.forEach(t=>{if(t<=max-1&&t>max*.8)b=t});const ult=(L,a)=>L.filter(t=>t<=max-1&&t>max*.82&&t>max-a).pop(),S=ult(mapa.pa||[],24)||ult(mapa.av||[],14);if(S)b=S;if(b<0)b=max-1;corte=b;
+  /* recta final: dos compases solo con los pulsos y luego uno de cada dos */const i0=B.reduce((m,t,i)=>Math.abs(t-b)<Math.abs(B[m]-b)?i:m,0),en=t=>{for(let i=Math.max(0,i0-9);i<=i0;i++)if(Math.abs(B[i]-t)<.07)return i0-i;return -1};
+  if(B.length>20)for(const k in n){let fl=-9;n[k]=n[k].filter(a=>{const q=i0-8>=0?B[i0-8]:b-4;if(a[0]<q-.07){if(a[1]===2)fl=a[0]+a[3];return true}const d=en(a[0]);if(a[0]<fl+.1||a[1]!==2&&(d<0||d<=4&&d%2))return false;if(a[1]===2)fl=a[0]+a[3];return true});
+   /* que no se quede un vacío: los pulsos 4 y 2 antes del golpe final siempre tienen nota */[4,2].forEach(d=>{const t=B[i0-d];if(t&&!n[k].some(a=>a[0]<b-.1&&a[0]-.35<t&&a[0]+(a[1]===2?a[3]:0)+.35>t))n[k].push([t,0,1])});n[k].sort((x,y)=>x[0]-y[0])}
   for(const k in n){n[k]=n[k].filter(a=>a[0]+(a[1]===2?Math.min(a[3],.6):0)<b-GX[k]).map(a=>a[1]===2&&a[0]+a[3]>b-GX[k]?[a[0],2,a[2],+(b-GX[k]-a[0]).toFixed(3)]:a);n[k].push([b,1,0])}fin=b}
- return{n,corte,fin:corte?corte+1.9:Math.min(mapa.dur||1e9,fin+1.6),av:(mapa.av||[]).filter(t=>!corte||t<corte-6),unos:U};
+ return{n,corte,fin:corte?corte+2.4:Math.min(mapa.dur||1e9,fin+1.6),av:(mapa.av||[]).filter(t=>!corte||t<corte-6),unos:U};
 }
 /* pulso de la canción en cada momento, aunque cambie de velocidad */
 function Pulso(beats){let i=0;const n=beats.length;return s=>{if(n<2)return s*1.8;if(s<=beats[0])return(s-beats[0])/(beats[1]-beats[0]);if(s>=beats[n-1])return n-1+(s-beats[n-1])/(beats[n-1]-beats[n-2]);if(beats[i]>s)i=0;while(i<n-2&&beats[i+1]<=s)i++;return i+(s-beats[i])/(beats[i+1]-beats[i])}}

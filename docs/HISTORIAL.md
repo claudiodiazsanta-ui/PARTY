@@ -1,5 +1,14 @@
 # Historial
 
+## 2.6 (versionCode 18)
+- Ritmo: modo nuevo **El último superviviente** (2 a 8). Juegan todos a la vez, quien llega a los fallos elegidos (3, 5, 10, 15 o 20) cae, y si la canción acaba con varios en pie suena otra solo para ellos con los fallos a cero, hasta que queda uno. Se puede dejar a medias.
+- La música suena unos 4 segundos antes de la primera nota.
+- Las canciones recortadas acaban donde termina una frase, con la música bajando poco a poco, las notas cada vez más espaciadas y un golpe final.
+- Notas de mantener solo donde la canción se queda de verdad en una nota. El servidor separa la voz y mide qué notas se cantan largas; los instrumentos solo cuentan si destacan y no hay golpes encima. Ya no hay un cupo fijo. En Difícil y Experto, mientras una mano mantiene, la otra sigue el pulso.
+- Menos huecos entre notas en todos los niveles.
+- Al acabar una canción: «Elegir otra canción», «Repetir» o «Jugadores», sin volver al principio. «Atrás» lleva a las canciones y de ahí a los jugadores. También se cambia de canción desde la pausa.
+- Arreglado: en Supervivencia, al salir entre dos canciones, la partida salía como terminada.
+
 ## 2.5 (versionCode 17)
 - Se retiran de la app las nueve canciones de ejemplo, a petición de la familia. Siguen en `pruebas/canciones/`.
 - Portada, sala, lista de canciones, presentación, resultados y podio rediseñados: carátula propia por canción (sale del título), personajes que bailan, estrellas, confeti y entradas animadas.
