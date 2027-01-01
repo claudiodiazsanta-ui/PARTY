@@ -15,6 +15,8 @@ MAX_ARCHIVO, MARGEN = 120_000_000, 600
 LISTAS = E.get('LISTAS') or os.path.join(os.path.dirname(INDICE), 'listas')
 FICHAS = os.path.join(os.path.dirname(INDICE), 'fichas.json')        # título, cantante, disco y carátula confirmados
 CARATULAS = os.path.join(os.path.dirname(INDICE), 'caratulas')
+LETRAS = os.path.join(os.path.dirname(INDICE), 'letras')               # karaoke: letras con tiempos, según el sonido exacto
+KARAOKE = os.path.join(os.path.dirname(INDICE), 'karaoke')             # lo que deja hecho karaoke.py
 TIPOS = ('.mp3', '.wma', '.opus', '.aiff', '.m4a', '.aac', '.wav', '.ogg', '.flac', '.mp4', '.mov')
 CERROJO = threading.Lock()
 
@@ -200,6 +202,84 @@ def caratulas():
             espera = 600
         time.sleep(espera)
 
+# ---- Karaoke: la letra con sus tiempos se busca en el catálogo libre LRCLIB. Solo se manda el título y el cantante
+CANCIONERO = E.get('CANCIONERO', 'https://lrclib.net/api/search?')
+SONIDOS, HECHO = {}, {}
+
+def sonido(i):
+    if i not in SONIDOS:
+        s = str(lee(os.path.join(LISTAS, i + '.json')).get('sonido') or '')
+        if not re.fullmatch('[0-9a-f]{64}', s):
+            return ''
+        SONIDOS[i] = s
+    return SONIDOS[i]
+
+def busca_letra(titulo, cantante):
+    R, t = {}, re.sub(r'\s*(feat\.|ft\.|\().*', '', titulo, flags=re.I)
+    for q in ({'track_name': t, 'artist_name': cantante}, {'q': (t + ' ' + cantante).strip()}):
+        for z in json.loads(baja(CANCIONERO + urllib.parse.urlencode(q), 6_000_000)):
+            if isinstance(z, dict) and z.get('syncedLyrics') and len(R) < 24:
+                R[z.get('id')] = {'d': z.get('duration') or 0, 'l': str(z['syncedLyrics'])[:30000]}
+        time.sleep(1)
+    return list(R.values())
+
+def letras():
+    """Una canción cada vez. Si no aparece, se vuelve a mirar a la semana"""
+    while True:
+        espera = 20
+        try:
+            os.makedirs(LETRAS, exist_ok=True)
+            si, _ = mira()
+            for k, v in sorted(si.items()):
+                e = estado(k, v)
+                s = e['e'] == 'lista' and sonido(e['id'])
+                f = s and os.path.join(LETRAS, s + '.json')
+                if not s or os.path.exists(f) and (os.path.getsize(f) > 10 or time.time() - os.path.getmtime(f) < 604800):
+                    continue
+                j = lee(os.path.join(LISTAS, e['id'] + '.json'))
+                L = busca_letra(str(j.get('titulo') or ''), str(j.get('cantante') or ''))
+                with open(f + '.tmp', 'w', encoding='utf-8') as a:
+                    json.dump(L, a, ensure_ascii=False)
+                os.replace(f + '.tmp', f)
+                print('🎤 %s: %s' % (e['n'], '%d versiones de la letra' % len(L) if L else 'sin letra'), flush=True)
+                time.sleep(1.5)
+        except Exception as x:
+            print('Letras: lo intento luego (%s)' % type(x).__name__, flush=True)
+            espera = 600
+        time.sleep(espera)
+
+def huella40(p):
+    """Primeros 40 caracteres de la huella de un archivo ya terminado, o nada"""
+    try:
+        s = os.stat(p)
+        m = (s.st_size, s.st_mtime_ns)
+        if HECHO.get(p, (0,))[0] != m:
+            h = hashlib.sha256()
+            with open(p, 'rb') as a:
+                for b in iter(lambda: a.read(1 << 20), b''):
+                    h.update(b)
+            HECHO[p] = (m, h.hexdigest()[:40], lee(p).get('ok', 0) if p.endswith('.json') else 0)
+        return HECHO[p]
+    except OSError:
+        return None
+
+def karaoke(si):
+    L = []
+    for k, v in sorted(si.items()):
+        e = estado(k, v)
+        s = e['e'] == 'lista' and sonido(e['id'])
+        if not s:
+            continue
+        r = {'k': k, 'h': e['id'], 's': s}
+        for q, x in (('j', '.json'), ('i', '.i.mp3'), ('v', '.v.mp3')):
+            h = huella40(os.path.join(KARAOKE, s + x))
+            if h:
+                r[q] = h[1]
+                if q == 'j':
+                    r['ok'] = h[2]
+        L.append(r)
+    return L
+
 def trabaja():
     try:
         return time.time() - os.stat(os.path.join(LISTAS, 'latido')).st_mtime < 1800
@@ -271,10 +351,15 @@ class H(BaseHTTPRequestHandler):
             return self.di(200, ''.join('%s %s %d\n' % (k, v[1], v[2]) for k, v in sorted(si.items())).encode())
         if self.path == '/preparadas':
             return self.di(200, json.dumps([estado(k, v) for k, v in sorted(si.items())]).encode(), 'application/json')
+        if self.path == '/karaoke':
+            return self.di(200, json.dumps(karaoke(si)).encode(), 'application/json')
         v = si.get(self.path[3:]) if self.path.startswith('/a/') else None
         m = re.fullmatch(r'/p/([0-9a-f]{40}\.(?:json|mp3|jpg))', self.path)
         if m:
             v = (os.path.join(CARATULAS if m.group(1).endswith('jpg') else LISTAS, m.group(1)),)
+        m = re.fullmatch(r'/k/([0-9a-f]{64}\.(?:json|[iv]\.mp3))', self.path)
+        if m:
+            v = (os.path.join(KARAOKE, m.group(1)),)
         try:
             f = open(v[0], 'rb') if v else None
         except OSError:
@@ -296,4 +381,6 @@ if __name__ == '__main__':
     threading.Thread(target=vigila, daemon=True).start()
     if E.get('CARATULAS', '1') != '0':
         threading.Thread(target=caratulas, daemon=True).start()
+    if E.get('KARAOKE', '0') == '1':
+        threading.Thread(target=letras, daemon=True).start()
     S(('127.0.0.1', PUERTO), H).serve_forever()

@@ -1,0 +1,16 @@
+// Partida de karaoke de principio a fin: seis móviles con voces sintéticas y retrasos distintos. Uso: node t_karaoke_partida.js
+const {monta,es,total,sleep,pulsa}=require('./comun.js'),K=require('./karaoke_util.js');
+K.tope(85);(async()=>{const m=await monta(8440),s=await K.salas(7341),M=K.cancion(1),bib=await K.mete(m,'prueba0001',M),tv=await K.tele(m,s.url,bib),mus=K.pcm(M,K.musica).toString('base64');
+ const V=[['Ana',{},150],['Bea',{tono:1},210],['Carlos',{tono:2},180],['Dani',{tono:-12},260],['Eva',{tarde:900},150],['Fer',{calla:1,musica:mus,gana:.3},170]];
+ await tv.waitForFunction('KARAOKE.SA.on');const u=await tv.evaluate('KARAOKE.SA.url');es(/#[a-z2-9]{12}$/.test(u),'la tele abre su sala');await pulsa(tv,'modo','todos');
+ const Q=[];for(const v of V){const p=await K.movil(m,u,v[0],{lag:v[2]});await K.activa(p);Q.push(p)}await tv.waitForFunction('KARAOKE.P.js.length===6&&Object.values(KARAOKE.CON).every(c=>c.mic)');es(true,'seis móviles dentro, con el micrófono activado');
+ await tv.waitForFunction('KARAOKE.P.js.every(p=>KARAOKE.SA.directo(p.id))',null,{timeout:12000}).catch(()=>{});const di=await tv.evaluate('KARAOKE.P.js.map(p=>KARAOKE.SA.directo(p.id))');es(di.every(Boolean),'los seis hablan directamente con la tele, sin pasar por el servidor',di.join());
+ await pulsa(tv,'acan');await tv.waitForFunction("KARAOKE.fase==='canciones'");await pulsa(tv,'can','prueba0001');await K.calibra(tv,Q);
+ const re=await tv.evaluate('KARAOKE.P.js.map(p=>KARAOKE.CON[p.id].ret)');es(re.every((r,i)=>r&&Math.abs(r-V[i][2])<45),'cada móvil mide su retraso',re.map((r,i)=>V[i][0]+' '+r+' (real '+V[i][2]+')').join(' · '));if(re.includes(null))for(const p of Q)console.log(JSON.stringify(await p.evaluate('({r:KARA.MI.med,l:KARA.RJ.listo,u:KARA.PU.umbral})')));await tv.screenshot({path:'/tmp/kr_listos.png'});
+ for(const p of Q)await p.click('[data-a="listo"]');await tv.waitForFunction("/Todos listos/.test(document.querySelector('#ui').innerText)");await pulsa(tv,'go');await tv.waitForFunction('KARAOKE.J&&KARAOKE.J.z0',null,{timeout:20000});const z=await K.z0(tv);
+ await Promise.all(Q.map((p,i)=>p.evaluate(([z,M,o])=>SIM.canta(z,M,o),[z,M,V[i][1]])));
+ await tv.waitForFunction('(performance.now()-KARAOKE.J.z0)/1000>8.2',null,{timeout:30000});await tv.screenshot({path:'/tmp/kr_juego6.png'});await Q[0].screenshot({path:'/tmp/kr_movil.png'});
+ await tv.waitForFunction("KARAOKE.fase==='resultado'",null,{timeout:60000});await sleep(500);await tv.screenshot({path:'/tmp/kr_res.png'});const r=Object.fromEntries((await tv.evaluate('KARAOKE.P.res')).map(x=>[x.n,x]));
+ const di2=n=>r[n].pts+' puntos · afinación '+r[n].afina+' · a tiempo '+r[n].entra;
+ es(r.Ana.pts>9000,'quien canta afinado saca casi todo',di2('Ana'));es(r.Dani.pts>9000,'una octava más grave puntúa igual',di2('Dani'));es(r.Bea.pts<r.Ana.pts*.97&&r.Bea.pts>3000,'medio tono arriba pierde, pero en Medio todavía puntúa',di2('Bea'));es(r.Carlos.pts<2500,'un tono entero arriba casi no puntúa',di2('Carlos'));es(r.Eva.pts<r.Ana.pts*.55,'llegar casi un segundo tarde baja mucho',di2('Eva'));es(r.Fer.pts<500,'un móvil en silencio junto a la tele no puntúa',di2('Fer'));
+ es(!m.err.length,'sin errores',m.err.slice(0,3).join(' | '));s.fin();await m.fin();total();process.exit()})().catch(e=>{console.log(e);process.exit(1)});

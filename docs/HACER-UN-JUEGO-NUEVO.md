@@ -29,6 +29,8 @@
 | `herramientas/voz-bingo.py` | Graba frases en español con voces libres | Cualquier juego que hable |
 | `bingo/js/leer.js` | Endereza una foto con 4 esquinas y lee números sin internet | Sumar puntos, leer fichas |
 | `bingo/js/reglas.js` | Azar sin favoritos y repartir dinero sin perder céntimos | Sorteos, apuestas de broma |
+| `karaoke/js/sala.js` + `servidor-karaoke/` | Móviles con página segura (https) conectados directos a la tele | Lo que necesite micrófono, cámara o sensores |
+| `karaoke/movil/oido.js` | La nota que se canta, en directo y sin librerías | Afinadores, retos de voz |
 | Listos, semáforo, pausa, «falta alguien» (`tele.js`) | El ciclo completo de una partida | Copiar como base |
 
 `escenarios.js` y el reloj viven hoy dentro de `juegos/ritmo/`. Cuando los use un segundo juego, conviene pasarlos a `comun/`.

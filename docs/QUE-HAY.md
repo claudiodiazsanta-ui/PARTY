@@ -20,6 +20,19 @@ Las notas bajan por tres columnas. Se toca en el móvil (izquierda, centro, dere
 - **13 escenarios** animados: galaxia, playa, bahía tropical, ciudad neón, volcán, polo norte, templo, feria, gran teatro, disco de los 80, futuro 3000, noche de lluvia y país de las chuches. Laten con la música y reaccionan a los toques. «Sorpresa» elige según el tema o el título.
 - **Cuadrar la tele**: la primera vez en cada tele se miden en 20 segundos, con el móvil, lo que tardan el sonido y la imagen. «Calibrar y ajustes» cuenta además si la última canción fue fluida.
 
+## Karaoke en Familia v1 (`juegos/karaoke/`)
+Se canta con las mismas canciones de Ritmo. El móvil es el micrófono y la tele pone la letra, las notas y los puntos.
+
+- **En la tele**: letra grande que se va llenando palabra a palabra, la frase siguiente debajo, y un pentagrama con clave de sol donde cada nota lleva figura y barra. La voz de cada persona se dibuja encima con su color. Antes de cada frase hay cuenta atrás.
+- **En el móvil**: botón para activar el micrófono, prueba de voz, medidor, letra, puntos y flecha de «Sube» o «Baja».
+- **Modos**: libre (sin puntos, también sin móviles), una persona (con récord), todos a la vez (2 a 8), dueto, parejas y por turnos. En los tres últimos, el estribillo lo cantan todos. Hay robots para completar.
+- **Puntos**: afinar sin importar la octava, entrar a tiempo y aguantar las notas largas. Lo hablado cuenta por ritmo. Cuatro niveles, cada persona el suyo. Estrellas, rachas y récords.
+- **Voz original**: sin voz, voz bajita de guía o con cantante. Se cambia también en mitad de la canción. Si la versión sin voz aún no está lista, suena la original y se avisa.
+- **Medir micrófonos**: la tele pita seis veces y cada móvil mide cuánto tarda en oírla. Ese retraso se descuenta al puntuar.
+- **Canciones dudosas**: si la letra no es del todo fiable se canta sin puntos, y si no lo es nada no sale en el karaoke (en Ritmo sí).
+- **Oír las voces por la tele**: en pruebas y apagado de serie. La voz no se graba nunca.
+- Los móviles necesitan internet para entrar. Sin internet, el karaoke solo sirve en modo libre; los otros juegos funcionan igual.
+
 ## Bingo en Familia v1 (`juegos/bingo/`)
 La tele es el bombo. Se puede jugar con los cartones de papel de siempre, sin móviles, con un solo botón.
 

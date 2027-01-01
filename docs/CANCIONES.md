@@ -22,6 +22,13 @@ La partida nunca depende de internet: la canción ya está en la tele. Lo que se
 
 **Enlazar sin escribir nada:** `ENLACE=enlace.txt SALIDA=otra.apk` en `app-tele/compilar.sh` fabrica una app con el código puesto. Es privada: no se sube al repositorio. Al instalar después la pública encima, el enlace se conserva.
 
+## Para el karaoke
+Las mismas canciones sirven, sin hacer nada más. Con `KARAOKE=1`, `carpeta.py` busca la letra y el trabajador `karaoke.py --vigila` prepara cada canción. Tarda bastante (del orden de 10 a 30 minutos por canción, según el servidor) porque va despacio a propósito. La lista del karaoke dice cuántas faltan.
+
+Necesita `numpy` y `onnxruntime` y dos modelos: `SEPARA` (`UVR-MDX-NET-Inst_HQ_3.onnx`, proyecto Ultimate Vocal Remover) y `AJUSTA` (`mms-300m-1130-forced-aligner`, versión reducida). Este segundo tiene licencia solo para uso no comercial: si algún día se vende la app hay que cambiarlo.
+
+Las letras y las canciones son de sus autores: se quedan en vuestro servidor y en vuestra tele, nunca en el repositorio.
+
 ## Desde el móvil
 En la tele: Ritmo → **Canciones** → QR → elige los archivos → espera al ✅.
 

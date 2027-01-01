@@ -25,7 +25,7 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_party_moviles.js` | Party con la tele, cuatro móviles y una tableta, con recargas |
 | `t_sincronia.js` | Los botones siguen pegados a la música tras varias canciones, cada tele se cuadra una vez, tope de definición en 4K y música que se para a ratos |
 | `t_auditoria.js` | Los fallos de Ritmo y del menú corregidos en la 2.7 |
-| `t_todo.js 60` | Pulsa el mando al azar por los tres juegos: errores, botones fuera de la tele y pantallas vacías |
+| `t_todo.js 60` | Pulsa el mando al azar por los cuatro juegos: errores, botones fuera de la tele y pantallas vacías |
 | `t_bingo_reglas.js` | Sorteo, cartones, línea, bingo, dinero, apodos y que no falte ninguna grabación |
 | `t_bingo_partida.js` | Partidas completas en la tele, cierres a mitad, deshacer, dinero, todos los bombos y fallos de dibujo |
 | `t_bingo_moviles.js` | 9 móviles: cartones, marcas, cantar a la vez, cortes de wifi, recargas y quien llega tarde |
@@ -33,6 +33,15 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_bingo_pantallas.js` | Todas las pantallas en 3 teles y 4 móviles, con 16 jugadores y nombres largos |
 | `t_bingo_seguir.js` | El móvil cambia de juego con la tele |
 | `t_bingo_foto.js` | Lectura de cartones por foto y su repaso |
+| `t_karaoke_juez.js` | Puntos, octavas, niveles, reparto de frases, el oído del móvil y los pitidos |
+| `t_karaoke_partida.js` | Tele y móviles con voces hechas por código: afinado, medio tono fuera, tarde, callado y mudo junto a la tele |
+| `t_karaoke_cortes.js` | Sin conexión directa, servidor caído, recargas, permiso negado, quien llega tarde, tele reiniciada |
+| `t_karaoke_mando.js` | Mando al azar por todas las pantallas; 2, 4 y 8 cantantes en dos tamaños de tele |
+| `t_karaoke_sincronia.js` | Que la palabra se ilumine cuando suena de verdad, midiendo lo que sale por el altavoz |
+| `t_karaoke_voces.js` | Oír las voces por la tele: apagado de serie, se enciende y se apaga |
+| `t_karaoke_salas.js` | Servidor de salas: quién entra, topes, basura, caducidad y que no guarde nada |
+| `t_karaoke_servidor.js` | De la carpeta a la tele: letra con un catálogo de mentira, firmas y descarga |
+| `t_karaoke_letra.py` | Colocar letras con el catálogo desfasado, trozos cortados, coros sin escribir y letra equivocada |
 | `contraste.py` | Compara con otro analizador independiente (librosa) |
 
 Además, el recorrido completo con dos Syncthing reales, nginx y https (ordenador → servidor → tele) y la auditoría de cortes de conexión se guardan con la instalación del servidor.

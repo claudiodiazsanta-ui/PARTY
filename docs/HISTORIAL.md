@@ -1,5 +1,24 @@
 # Historial
 
+## 2.9 (versionCode 21)
+Juego nuevo: **Karaoke en Familia**. Party, Ritmo y Bingo no cambian por dentro y conservan sus partidas.
+- Se canta con las canciones de Ritmo y el móvil de micrófono. Ver [QUE-HAY.md](QUE-HAY.md).
+- El menú pasa a dos juegos por fila: con cuatro, el último se salía de la tele.
+- Servidor: `carpeta.py` busca las letras y entrega lo del karaoke; `karaoke.py` lo prepara; `servidor-karaoke/` junta móviles y tele.
+
+Fallos encontrados en la auditoría antes de publicar, ya corregidos:
+- Tras reiniciarse la tele, los móviles seguían hablando por una conexión muerta. Ahora se nota a los 3,5 segundos y se reenganchan.
+- Si se reiniciaba el servidor y el móvil volvía antes que la tele, le decía que la sala no existía. Ahora insiste.
+- Con la tele más de 6 horas encendida, un corte de un segundo cerraba la sala. Ahora solo caduca a los 15 minutos sin tele.
+- Al medir los micrófonos, la tele dejaba de esperar demasiado pronto si había varios móviles.
+- En Medio, desafinar medio tono casi no restaba.
+- En «Una persona», al quitar a alguien no entraba quien esperaba.
+- Letras: en varias canciones alguna frase quedaba fuera de sitio, sobre todo al final. Ahora el sonido y el catálogo se corrigen uno a otro, y lo que no se entiende (coros superpuestos) sigue al catálogo ya corregido.
+
+Aprendido:
+- Los tiempos de las letras de internet no valen tal cual: en las canciones probadas iban desplazados hasta 5,7 segundos.
+- Un móvil mudo junto a la tele oye la canción. Si no se descuenta, puntúa solo.
+
 ## 2.8 (versionCode 20)
 Después de una partida de tres en otra tele. Todo en Ritmo; Party y Bingo no cambian.
 - Arreglado: el ajuste automático movía también los botones respecto a la música, así que cada canción podía quedar un poco peor. Ahora solo cambia cómo se juzga la pulsación (`AJ.j`, como mucho 120 ms) y los botones siguen pegados a la música.

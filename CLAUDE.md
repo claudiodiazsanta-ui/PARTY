@@ -5,7 +5,7 @@ App de Android TV (Xiaomi Box) con varios juegos. La tele es la pantalla madre y
 **Antes de tocar nada, lee `docs/README.md`.** Para un juego nuevo, `docs/HACER-UN-JUEGO-NUEVO.md`.
 
 ## Construir, nunca destruir
-- Cada juego vive en su carpeta `juegos/<nombre>/` y guarda sus datos con prefijo propio: `pf3_` Party, `rt_` Ritmo, `bg_` Bingo.
+- Cada juego vive en su carpeta `juegos/<nombre>/` y guarda sus datos con prefijo propio: `pf3_` Party, `rt_` Ritmo, `kr_` Karaoke, `bg_` Bingo.
 - Trabajar en un juego no cambia los otros. Después de cada cambio, `git diff --stat` no debe mostrar archivos de otro juego.
 - `comun/`, `Hub.java`, `Main.java` e `index.html` los usan todos: solo se amplían, sin cambiar lo que ya hacen, y se prueban **todos** los juegos.
 - No se borran juegos, funciones, partidas guardadas ni canciones.

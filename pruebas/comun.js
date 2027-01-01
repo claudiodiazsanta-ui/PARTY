@@ -5,7 +5,7 @@ exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
 exports.monta=async(puerto,dir)=>{const c=fs.mkdtempSync(path.join(os.tmpdir(),'hc-')),s=dir||fs.mkdtempSync(path.join(os.tmpdir(),'can-'));execFileSync('javac',['-nowarn','-cp',c,'-d',c,R+'/app-tele/src/com/familia/juegos/Hub.java',R+'/pruebas/HubMain.java'],{stdio:'ignore'});
  /* la app ya no lleva canciones: las pruebas usan una copia con las libres de pruebas/canciones */
  const RP=fs.mkdtempSync(path.join(os.tmpdir(),'app-'));for(const f of ['index.html','juegos.json','comun','juegos'])fs.cpSync(R+'/'+f,RP+'/'+f,{recursive:true});fs.cpSync(R+'/pruebas/canciones',RP+'/juegos/ritmo/canciones',{recursive:true});
- const p=spawn('java',['-cp',c,'HubMain',RP,s,String(puerto)],{stdio:['ignore','pipe','ignore']});const l=String(await new Promise(r=>p.stdout.once('data',r)));const pt=+l.trim().split(' ')[1],B='http://127.0.0.1:'+pt+'/';
+ const p=spawn('java',['-cp',c,'HubMain',RP,s,String(puerto)],{stdio:['ignore','pipe','ignore']});process.on('exit',()=>p.kill());const l=String(await new Promise(r=>p.stdout.once('data',r)));const pt=+l.trim().split(' ')[1],B='http://127.0.0.1:'+pt+'/';
  const nav=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']}),err=[];
  const mira=(pg,n)=>{pg.on('pageerror',e=>err.push(n+': '+e.message));pg.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))err.push(n+': '+m.text())})};
  return{B,dir:s,app:RP,nav,err,

@@ -2,7 +2,7 @@
 // ni errores, ni pantallas sin salida, ni botones fuera de la tele, ni textos cortados. Uso: node t_todo.js [segundos]
 const {monta,es,total,sleep}=require('./comun.js');const TV='Mozilla/5.0 (Linux; Android 11; MiTV) AppleWebKit/537.36 Chrome/100.0 Safari/537.36 FamiliaTV/1',SEG=+process.argv[2]||60;
 (async()=>{const m=await monta(8395);
- await Promise.all([['ritmo','ritmo'],['bingo','bingo'],['party','party'],['ritmo','ritmo2'],['bingo','bingo2'],['party','party2']].map(async([j,n])=>{
+ await Promise.all([['ritmo','ritmo'],['bingo','bingo'],['party','party'],['ritmo','ritmo2'],['bingo','bingo2'],['party','party2'],['karaoke','karaoke']].map(async([j,n])=>{
   const c=await m.nav.newContext({userAgent:TV,viewport:{width:960,height:540}}),p=await c.newPage(),err=[],fuera=new Set(),ve={};let sinFoco=0,pasos=0,sale=0;p.on('pageerror',e=>err.push(e.message));p.on('console',x=>{if(x.type()==='error'&&!/404|favicon|Failed to load/.test(x.text()))err.push(x.text())});p.on('dialog',d=>{err.push('diálogo '+d.message());d.dismiss()});
   const B=m.B+'juegos/'+j+'/?tv=1';await p.goto(B);await sleep(900);const ini=Date.now();
   while(Date.now()-ini<SEG*1000){pasos++;
