@@ -474,10 +474,10 @@ def vigila():
                 if not ok:
                     if os.path.getmtime(le) > os.path.getmtime(fin + '.json') and os.path.getsize(le) > 10:
                         os.remove(fin + '.json')
-                        cola.append((1, t, s, m))
+                        cola.append((2, t, s, m))
                     continue
             if not all(hay):
-                cola.append((0 if not hay[0] else 1, t, s, m))
+                cola.append((0 if hay[0] else 1, t, s, m))       # primero, quitar la voz a las que ya se pueden cantar
         if not cola:
             time.sleep(20)
             continue
