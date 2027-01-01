@@ -34,12 +34,12 @@ h1{font:400 10vmin/1 Lilita,system-ui;letter-spacing:.01em;align-self:flex-start
     if(!/^(menu|party|ritmo)$/.test(e.juego)&&/^[a-z0-9]{1,20}$/.test(e.juego)){location.replace('juegos/'+e.juego+'/');return}
    }catch(x){}setTimeout(mira,1200)};mira();return}
  let J=[];try{J=APP?JSON.parse(APP.juegos()):await(await fetch('juegos.json',{cache:'no-store'})).json()}catch(e){}
- $('#js').innerHTML=J.map(j=>{const g=j.guardado&&nget(j.guardado);let fin=false;try{fin=!g||JSON.parse(g).fin}catch(e){fin=true}
+ $('#js').innerHTML=J.map(j=>{const g=j.guardado&&nget(j.guardado);let fin=false;try{const x=g&&JSON.parse(g);fin=!x||x.fin||!!x.G&&x.G.ph==='win'}catch(e){fin=true}
   return '<button class="j" data-j="'+esc(j.id)+'" style="--a:'+esc(j.color)+';--b:'+esc(j.color2)+'"><div class="im">'+[8,26,70,88].map((x,i)=>'<i style="left:'+x+'%;animation-delay:-'+i*.7+'s">'+(j.id==='ritmo'?['🎵','🎶','⭐','🎵'][i]:j.id==='bingo'?['🎟️','⭐','🍀','🎉'][i]:['❓','🎭','✏️','🏆'][i])+'</i>').join('')+'<b>'+esc(j.icono)+'</b></div><strong>'+esc(j.nombre)+'</strong><span>'+esc(j.descripcion)+'</span><em>👥 '+esc(j.jugadores)+' jugadores</em>'+(fin?'':'<em class="c">▶️ Continuar partida</em>')+'</button>'}).join('');
  $('#js').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=J.find(x=>x.id===b.dataset.j);if(APP)APP.abrir(j.id);else location.href=j.carpeta};
  let d='';try{d=APP?APP.hub():HUB?location.origin+'/':''}catch(e){}
  $('#q').innerHTML=d?'<b>📱 Móviles aquí</b>'+qrSVG(d)+esc(d)+'<br>Un solo QR para todos los juegos':APP?'⚠️ La tele no está conectada a la wifi':'';
- $('#ver').textContent='Versión '+(APP&&APP.version?APP.version():'2.6')+' · Party v25 · Ritmo v1 · Bingo v1';
+ $('#ver').textContent='Versión '+(APP&&APP.version?APP.version():'2.7')+' · Party v25 · Ritmo v1 · Bingo v1';
  if(APP){$('#sa').innerHTML='<button data-x>Salir</button>';$('#sa').onclick=()=>APP.exit()}
 })();
 </script></body></html>

@@ -21,6 +21,10 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_compas.js` | Canciones inventadas que cambian de velocidad: pulso, botones en su sitio, sin huecos, niveles y recorte, arranque, final y notas de mantener |
 | `t_recorte.js` | Duración máxima en una partida: se recuerda, se sigue a medias y aguanta que cambie el mapa |
 | `t_canciones.js carpeta` | Analiza una carpeta de canciones y valora sus mapas |
+| `t_party_partida.js` | Cuatro partidas completas del Party con el mando, con cierres a mitad, y los fallos corregidos en la 2.7 |
+| `t_party_moviles.js` | Party con la tele, cuatro móviles y una tableta, con recargas |
+| `t_auditoria.js` | Los fallos de Ritmo y del menú corregidos en la 2.7 |
+| `t_todo.js 60` | Pulsa el mando al azar por los tres juegos: errores, botones fuera de la tele y pantallas vacías |
 | `t_bingo_reglas.js` | Sorteo, cartones, línea, bingo, dinero, apodos y que no falte ninguna grabación |
 | `t_bingo_partida.js` | Partidas completas en la tele, cierres a mitad, deshacer, dinero, todos los bombos y fallos de dibujo |
 | `t_bingo_moviles.js` | 9 móviles: cartones, marcas, cantar a la vez, cortes de wifi, recargas y quien llega tarde |

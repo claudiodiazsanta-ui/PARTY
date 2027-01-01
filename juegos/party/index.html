@@ -321,7 +321,7 @@ body.tv .ave .btn{font-size:2.6vh;padding:1vh .8vw;margin:.4vh}body.tv .ave .two
 #fx.gra{background:radial-gradient(circle,#92600a,#1a0b02 75%);pointer-events:auto}
 /* ---------- prueba del enlace ---------- */
 #dcv{background:#fff;border-radius:14px;width:100%;display:block}.dmt{color:#7dd3fc;font-weight:800;text-align:center;margin:.4em 0}
-.gcs{display:flex;flex-wrap:wrap;justify-content:center}.gcs .btn{width:auto;flex:1 1 30%;color:#fff;margin:5px}
+.gcs{display:flex;flex-wrap:wrap;justify-content:center}.gcs .btn{width:auto;flex:1 1 30%;color:#fff;margin:5px}body.tv .sheet .sh-b .gcs .btn{margin:1.2vh .5vw}
 #fx.pre .fxb{font-size:19vmin}#fx.tro .fxs{background:rgba(5,2,20,.78);border-radius:.6em;padding:.2em .7em;display:inline-block}.t2{bottom:1.5vh}
 
 /* ---------- telepatía ---------- */
@@ -2574,8 +2574,8 @@ async function diceTool(){
   $('#f6').onclick=()=>{f=6;paint()};$('#f20').onclick=()=>{f=20;paint()};
   $('#dgo').onclick=async()=>{
    const el=$('#dres');el.classList.add('shake');sfx.roll();vib(40);let v=[];
-   for(let i=0;i<10;i++){v=Array.from({length:n},()=>1+rnd(f));el.innerHTML=v.map(x=>dieHTML(x,f)).join('');await sleep(70)}
-   el.classList.remove('shake');$('#dsum').textContent=n>1?'Suma: '+v.reduce((a,b)=>a+b,0):'';
+   for(let i=0;i<10;i++){if(!el.isConnected)return;v=Array.from({length:n},()=>1+rnd(f));el.innerHTML=v.map(x=>dieHTML(x,f)).join('');await sleep(70)}
+   el.classList.remove('shake');if(!el.isConnected)return;$('#dsum').textContent=n>1?'Suma: '+v.reduce((a,b)=>a+b,0):'';
   };
  };
  paint();await pr;
@@ -2598,17 +2598,18 @@ async function tvTest(){
  const end=async()=>{
   sfx.bell(2);speak('Mando, sonido y voz funcionando');
   const v=(/Chrom\w*\/(\d+)/.exec(navigator.userAgent)||[])[1];let z=$('#dz');const g=G;G={ph:'rolling',set:{dice2:false},turn:0,teams:[{col:'#ef4444'}],die:null};dzS='';renderDice3D();z=$('#dz');z.style.zIndex=70;
-  paint('<p>Probando el dado…</p>');await sleep(2200);G.ph='move';G.die=[6];renderDice3D();await sleep(2300);z.style.zIndex='';z.className='';D3.hide();dzS='';G=g;
+  paint('<p>Probando el dado…</p>');await sleep(2200);G.ph='move';G.die=[6];renderDice3D();await sleep(2300);z.style.zIndex='';z.className='';D3.hide();dzS='';G=g;TVNAV.tap=null;
   if(!MOD.contains(box))return;
   const L=[['Mando',true,'los 5 botones llegan bien'],['Dado 3D',true,D3.ready?`${D3.fps||'?'} imágenes por segundo`:'versión sencilla (tu tele no admite la avanzada)'],['Motor web',!v||+v>=80,v?'versión '+v+(+v<80?': actualiza «Android System WebView» en Play Store':''):'desconocido'],['Voz',true,window.AppTV?(AppTV.ready&&AppTV.ready()?'la del aparato, en español':'este aparato no tiene voz en español; los avisos suenan igual'):window.speechSynthesis?'la del navegador':'no disponible; los avisos suenan igual'],['Servidor',true,window.FAMILIA?'conectado':'sin servidor: solo «Todo en la tele»']];
   paint(L.map(([a,ok,t])=>`<div class="set"><span>${ok?'✅':'⚠️'} ${a}</span><span>${t}</span></div>`).join('')+'<p class="mini">¿Has oído la campana? Si no, sube el volumen o activa el sonido.</p><button class="btn" data-v="x">Todo listo</button>');
  };
- TVNAV.tap=k=>{if(k==='back'){TVNAV.tap=null;return false}got[k]=1;sfx.beep();if(K.every(([q])=>got[q])){TVNAV.tap=null;end()}else paint();return true};
+ TVNAV.tap=k=>{if(k==='back'){TVNAV.tap=null;return false}got[k]=1;sfx.beep();if(K.every(([q])=>got[q])){TVNAV.tap=()=>true;end()}else paint();return true};
  await pr;TVNAV.tap=null;
 }
 const LTN={mix:'👄 Labios y 🔮 telepatía, al azar',l:'👄 Solo leer los labios',t:'🔮 Solo telepatía'},ltNext=x=>({mix:'l',l:'t',t:'mix'})[x]||'l';
 function rulesSheet(){
- return modal(`<div class="sh-h" style="background:#475569">📖 Cómo se juega</div><div class="sh-b">
+ MOD._arriba=ME.tv;   /* en la tele se lee desde el principio, no desde el botón del final */
+ return modal(`<div class="sh-h" style="background:#475569">📖 Cómo se juega</div><div class="sh-b">${ME.tv?'<p class="mini">⬆️⬇️ Con las flechas del mando se sube y se baja.</p>':''}
  <p><b>Equipos:</b> se juega por parejas. Uno hace la prueba y su pareja adivina; en cada prueba de mímica, prohibidas, labios o dibujo se turnan.</p>
  <p><b>Objetivo:</b> ser el primer equipo en conseguir los trofeos 🏆 (3, 4 o 5, se elige al empezar) y superar la gran final.</p>
  <p><b>Tablero:</b> cinco círculos unidos. En cada cruce hay un «cono» hacia el centro que acaba en un premio dorado 🏆 (uno por prueba). Las casillas 🎲 son tirada libre.</p>
@@ -2642,7 +2643,7 @@ async function settingsSheet(){
  for(;;){
   const hostOnly=ME.host;
   const v=await modal(`<div class="sh-h" style="background:#475569">⚙️ Ajustes</div><div class="sh-b">
-  <div class="set"><span>🔊 Sonido</span><button class="chip ${S.sound?'on':''}" data-v="snd">${S.sound?'Sí':'No'}</button></div>
+  <div class="set"><span>🔊 Sonido</span><button class="chip ${S.sound?'on':''}" data-v="snd" ${ME.tv?'data-safe="1"':''}>${S.sound?'Sí':'No'}</button></div>
   <div class="set"><span>📳 Vibración</span><button class="chip ${S.vib?'on':''}" data-v="vib">${S.vib?'Sí':'No'}</button></div>
   <div class="set"><span>🎲 Dos dados</span><button class="chip ${G.set.dice2?'on':''}" data-v="d2" ${hostOnly?'':'disabled'}>${G.set.dice2?'Sí':'No'}</button></div>
   <div class="set"><span>🎚️ Preguntas</span><button class="chip on" data-v="dif" ${hostOnly?'':'disabled'}>${DIF[G.set.dif||'mix']}</button></div>
@@ -2884,7 +2885,7 @@ TVNAV.pick=(d,c)=>{
  const b=o.slice().sort((p,q)=>f(q)-f(p))[0];
  return b!==c&&f(b)>.2?b:o[(o.indexOf(c)+1)%o.length];
 };
-TVNAV.onset=e=>{if(e.dataset&&e.dataset.hn&&wayN!==+e.dataset.hn)showWay(+e.dataset.hn)};
+TVNAV.onset=e=>{if(MOD._arriba&&MOD.contains(e)){MOD._arriba=false;MOD.scrollTop=0}if(e.dataset&&e.dataset.hn&&wayN!==+e.dataset.hn)showWay(+e.dataset.hn)};
 TVNAV.idle=()=>screen==='game'&&!MOD.classList.contains('on')&&!SHEET.classList.contains('on')&&!app.querySelector('[data-hn],[data-act=roll],[data-act=rematch]');
 TVNAV.back=()=>{
  if(MOD.classList.contains('on')){closeModal('x');return true}

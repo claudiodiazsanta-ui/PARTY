@@ -26,7 +26,7 @@ async function una(t){
   const dur=x.length/44100;if(dur<12)throw new Error('Es muy corta: hacen falta al menos 12 segundos');if(dur>600)throw new Error('Es muy larga: como mucho 10 minutos');
   const a=await Analizar(x,p=>di('Escuchando la canción y buscando el ritmo…',.05+p*.5)),n=Mapa.montar(a.golpes,a.beats,a.dur,a.act,a);if(n.f.length<8)throw new Error('No encuentro golpes claros en esta grabación');
   const id=uid(10),meta={titulo:et.titulo,cantante:et.cantante,tema:et.tema,dur:+dur.toFixed(1),bpm:a.bpm};
-  await pon(id+'.wav',wav(x),p=>di('Mandando a la tele… '+Math.round(p*100)+'%',.55+p*.42));await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:a.beats.map(b=>+b.toFixed(3)),unos:a.unos,av:n.av,n:Mapa.solo(n)},meta)));await pon(id+'.meta',JSON.stringify(meta));
+  await pon(id+'.wav',wav(x),p=>di('Mandando a la tele… '+Math.round(p*100)+'%',.55+p*.42));await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:a.beats.map(b=>+b.toFixed(3)),unos:a.unos,av:n.av,pa:n.pa,n:Mapa.solo(n)},meta)));await pon(id+'.meta',JSON.stringify(meta));
   di('✅ Lista. Notas: fácil '+n.f.length+', medio '+n.m.length+', difícil '+n.d.length+', experto '+n.x.length+'. El '+Mapa.cuadra(n,a.golpes)+' % cae justo sobre un golpe de la música'+(a.regular<.5?'. El ritmo es muy libre: el mapa sigue la voz más que el compás.':''),1);lista();
  }catch(q){di('❌ '+q.message,0)}
 }

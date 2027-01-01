@@ -4,7 +4,7 @@
 Lista los juegos de `juegos.json`, con «continuar» si hay partida guardada, y la versión.
 
 ## Party Familiar v25 (`juegos/party/`)
-Tablero, preguntas, dibujo y mímica. No se ha cambiado nada en él.
+Tablero, preguntas, dibujo y mímica. En la 2.7 se le corrigieron fallos pequeños; las partidas guardadas siguen igual.
 
 ## Ritmo en Familia (`juegos/ritmo/`)
 Las notas bajan por tres columnas. Se toca en el móvil (izquierda, centro, derecha) cuando llegan a la línea.

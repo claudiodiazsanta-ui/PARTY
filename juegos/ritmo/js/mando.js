@@ -29,8 +29,8 @@ function llega(s){
  pinta();
 }
 async function prepara(c,yo){
- if(cargando===c.k)return;cargando=c.k;let m=null;for(let i=0;i<5&&!m;i++)try{const u=c.mapa[0]==='/'?c.mapa:'/juegos/ritmo/'+c.mapa;const r=await fetch(u,{cache:'no-store'});if(r.ok)m=await r.json()}catch(e){await new Promise(r=>setTimeout(r,500))}
- cargando=null;if(!m||!ST||!ST.can||ST.can.k!==c.k||ST.fase!=='juego')return;
+ if(cargando===c.k)return;cargando=c.k;let m=null;for(let i=0;i<5&&!m;i++)try{const u=c.mapa[0]==='/'?c.mapa:'/juegos/ritmo/'+c.mapa;const r=await fetch(u,{cache:'no-store'});if(r.ok)m=await r.json();else throw 0}catch(e){await new Promise(r=>setTimeout(r,500))}
+ cargando=null;if(!m){setTimeout(()=>{if(!juego&&ST)llega(ST)},1500);return}if(!ST||!ST.can||ST.can.k!==c.k||ST.fase!=='juego')return;
  const co=Corta(m,c.mx||0);m=Object.assign({},m,co);const jz=Juez(m.n[yo.nv]||m.n.f,yo.nv);if(c.de&&yo.rs)jz.mete(yo.rs,0);PI.escenario(c.e);juego={q0:c.q0||0,de:c.de||0,dur:Math.min(m.dur||1e9,co.fin),pu:Pulso(m.beats),k:c.k,ti:c.ti,jz,nv:yo.nv,pausa:ST.pausa,luz:[0,0,0],ab:[0,0,0],fx:[],v:{N:jz.N,beats:m.beats,uno:(()=>{const o={},U=new Set(m.unos);m.beats.forEach((t,i)=>{if(U.has(t))o[i]=1});return o})(),av:m.av,bi:0,ni:0},ini:false};juego.v.luz=juego.luz;juego.v.per={i:0,mal:0,col:[1,3,5].map(i=>parseInt((ST.modo==='equipos'?EQC[yo.eq]:COL[yo.c]).substr(i,2),16)/255)};juego.bpm=m.bpm||100;{const a=YO?YO.a:yo.a,q=FAM.find(f=>f.a===a&&f.f);PI.cabezas([{f:a[0]==='f'?(q?q.f:sget('rt_mifoto')):null,e:a[0]==='f'?'🙂':a.slice(2)}])}juego.v.fx=juego.fx;of=null;
  jz.onRes=(i,r)=>{if(juego&&juego.ini&&r===0&&jz.N[i].to)juego.fx.push({z:-1,r:0,t:performance.now()})};pinta();
 }

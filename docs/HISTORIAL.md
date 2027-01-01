@@ -1,5 +1,16 @@
 # Historial
 
+## 2.7 (versionCode 19)
+Auditoría de los tres juegos y del menú. Las partidas guardadas siguen valiendo.
+- Party: cerrar los dados mientras ruedan daba un error; salir de «Probar mando, sonido y dado» a mitad podía dejar una partida falsa; las reglas y los ajustes se abrían por abajo y ahora empiezan por el principio.
+- Ritmo: la papelera preguntaba en un modo y podía borrar la misma casilla de otro. Ahora solo vale para la casilla pulsada y durante 6 segundos, y pone «¿Sí?».
+- Ritmo: si se pulsaba «Atrás» mientras cargaba la canción, arrancaba sola igualmente. Y si entraba un móvil en ese momento, desaparecía la presentación.
+- Ritmo: desde la demostración, «Elegir otra canción» dejaba una partida que no se guardaba. Ahora vuelve a las canciones.
+- Ritmo: una canción dañada en la carpeta ya no frena la bajada de las demás; se reintenta al minuto.
+- Ritmo: si al móvil le fallaba la descarga de la canción se quedaba en «Cargando»; ahora lo vuelve a intentar.
+- Ritmo: las canciones añadidas desde el móvil guardan también dónde acaban las frases, para cortar mejor.
+- Menú: «Continuar partida» ya no sale en el Party cuando la partida terminó.
+
 ## 2.6 (versionCode 18)
 - Ritmo: modo nuevo **El último superviviente** (2 a 8). Juegan todos a la vez, quien llega a los fallos elegidos (3, 5, 10, 15 o 20) cae, y si la canción acaba con varios en pie suena otra solo para ellos con los fallos a cero, hasta que queda uno. Se puede dejar a medias.
 - La música suena unos 4 segundos antes de la primera nota.
