@@ -58,5 +58,7 @@ Z = [[a, b, [str(x) for x in R.choice(['guitarra', 'zumo', 'jirafa', 'helado', '
 s = P([lrc(Z)], E); es(s['ok'] == 0, 'letra de otra canción: se da cuenta y no la ofrece', s['cal'])
 s = P([lrc(Z), lrc(F)], E); es(s['ok'] == 2 and error(s, F)[1] < .15, 'entre dos letras elige la buena')
 es(P([], E)['ok'] == 0 and P(['[00:01.00] \n[00:02.00] instrumental'], E)['ok'] == 0, 'sin letra, no la ofrece')
+q = F[17][0] - F[9][0]; F2 = F[:9] + [[a - q, b - q, w, [[x - q, y - q] for x, y in L]] for a, b, w, L in F[17:]]
+s2 = K.prepara(voz(F2, dur - q), [{'d': dur, 'l': lrc(F)}], dur - q, E=sonido(F2, dur - q)); es(s2['ok'] == 2 and len(s2['l']) == len(F2) and error(s2, F2)[1] < .3, 'versión recortada: quita las frases que no suenan y las demás quedan en su sitio', '%d de %d · %.3f' % (len(s2['l']), len(F), error(s2, F2)[1]) if s2['l'] else s2['cal'])
 es(all(a[1] <= b[0] + .01 for l in s['l'] for a, b in zip(l[2], l[2][1:])) and all(w[1] > w[0] for l in s['l'] for w in l[2]), 'las palabras van en orden y no se pisan')
 print('FALLAN %d' % mal if mal else 'TODO BIEN (%d)' % bien); sys.exit(bool(mal))

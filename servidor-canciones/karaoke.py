@@ -212,6 +212,47 @@ def elige(E, V, dur):
             mejor = (p, z, R, d0, cerca)
     return mejor
 
+def tramos(dif, w, cambio=2.2):
+    """El desfase de cada frase, igual por tramos: el que mejor explica a la mayoría con pocos cambios"""
+    n = len(dif); B = np.arange(max(-150, dif.min()), min(150, dif.max()) + .26, .25)
+    em = w[:, None] * np.maximum(0, 1 - np.abs(dif[:, None] - B) / .8)
+    D, atr = em[0], np.zeros((n, len(B)), int)
+    for i in range(1, n):
+        m = int(D.argmax()); c = D[m] - cambio
+        atr[i] = np.where(D >= c, np.arange(len(B)), m); D = np.maximum(D, c) + em[i]
+    cam, k = np.zeros(n), int(D.argmax())
+    for i in range(n - 1, -1, -1):
+        cam[i] = B[k]; k = atr[i][k]
+    return cam
+
+def recorta(E, z, R, dur, en):
+    """La grabación es una versión recortada: se buscan los trozos que faltan y se quitan enteros de la letra"""
+    f = z['f']; n = len(f)
+    S = encaja(E, f, salta=85) or R
+    ini = {}
+    for r in S:
+        ini.setdefault(r[0], r[2] / FPS)
+    dif = np.array([ini[i] - f[i][0] if i in ini else np.nan for i in range(n)]); w = seguras(S, n)
+    w = np.where(np.isnan(dif), 0, w); cam = tramos(np.where(np.isnan(dif), np.nanmedian(dif), dif), w, 1.8)
+    t = np.array([x[0] for x in f]) + cam
+    # una frase dudosa solo vale si en su sitio hay alguien cantando
+    um = np.percentile(en[en > 1e-3], 85) * .12 if (en > 1e-3).sum() > 50 else 1
+    canta = np.array([0 <= a < dur - .5 and (en[int(a * 100):int((a + .3 * len(x[1].split())) * 100) + 1] > um).mean() > .5 for a, x in zip(t, f)])
+    val = np.where((t >= 0) & (t < dur) & ((w > .3) | canta), w + .02, -1)
+    # si dos frases chocan en el tiempo es justo lo que se cortó: se queda la que de verdad se oye
+    mej, ant = val.copy(), np.full(n, -1)
+    for a in range(n):
+        for b in range(a):
+            if val[b] > 0 and t[b] + .3 < t[a] and mej[b] + val[a] > mej[a]:
+                mej[a], ant[a] = mej[b] + val[a], b
+    queda, k = [], int(mej.argmax())
+    while k >= 0:
+        queda.insert(0, k); k = ant[k]
+    if len(queda) < 6:
+        return dict(z, fuera=0), R
+    Y = dict(z, f=[(float(t[i]), f[i][1]) for i in queda], fuera=n - len(queda))
+    return Y, encaja(E, Y['f']) or R
+
 def repasa(E, z, R, d0):
     """Las frases que quedaron lejos de su sitio aproximado se vuelven a colocar, esta vez cerca de él.
     El desfase se mira por zonas: hay grabaciones con un trozo de más o de menos"""
@@ -220,15 +261,7 @@ def repasa(E, z, R, d0):
         ini.setdefault(r[0], r[2] / FPS)
     n = len(f); dif = np.array([ini.get(i, np.nan) - f[i][0] for i in range(n)]); w = seguras(R, n); w = np.where(np.isnan(dif), 0, .05 + 1.3 * w); dif = np.where(np.isnan(dif), d0, dif)
     # el desfase que mejor explica a la mayoría de frases, con pocos cambios: las colocadas lejos por error no arrastran a las vecinas
-    B = np.arange(max(-150, dif.min()), min(150, dif.max()) + .26, .25)
-    em = w[:, None] * np.maximum(0, 1 - np.abs(dif[:, None] - B) / .8)
-    D, atr = em[0], np.zeros((n, len(B)), int)
-    for i in range(1, n):
-        m = int(D.argmax()); cambia = D[m] - 2.2
-        atr[i] = np.where(D >= cambia, np.arange(len(B)), m); D = np.maximum(D, cambia) + em[i]
-    cam, k = np.zeros(n), int(D.argmax())
-    for i in range(n - 1, -1, -1):
-        cam[i] = B[k]; k = atr[i][k]
+    cam = tramos(dif, w)
     loc = np.zeros(n)
     for i in range(n):
         q = [j for j in range(max(0, i - 8), min(n, i + 9)) if cam[j] == cam[i] and abs(dif[j] - cam[i]) < .8 and w[j] > .3][:11]
@@ -384,15 +417,8 @@ def prepara(v, versi, dur, ajusta=None, E=None):
         sal['cal']['por'] = 'ninguna letra encaja'
         return sal
     _, z, R, d0, cerca = m
-    if z['d'] - dur > 12:                                                # versión recortada: fuera las frases que no suenan
-        S = R
-        for c in (45, 80, 90, 100, 115, 130, 200, 300):                         # no más frases fuera de las que caben en lo recortado
-            Y = encaja(E, z['f'], salta=c)
-            if Y and 1 - len({r[0] for r in Y}) / len(z['f']) <= 1 - dur / z['d'] + .06:
-                S = Y
-                break
-        q = seguras(S, len(z['f'])); hay = sorted({r[0] for r in S}); z = dict(z, f=[z['f'][i] for i in hay])
-        R = [(hay.index(r[0]),) + tuple(r[1:]) for r in S]; sal['cal']['quitadas'] = len(q) - len(hay)
+    if z['d'] - dur > 12:
+        z, R = recorta(E, z, R, dur, en); sal['cal']['quitadas'] = z['fuera']
     Q, pre = repasa(E, z, R, d0)
     L = palabras(Q, z, en, dur)
     pal = np.array([r[4] for r in Q])
