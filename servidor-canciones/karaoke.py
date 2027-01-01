@@ -108,7 +108,7 @@ def oye(v16, modelo):
     E = np.concatenate(S)[:tot]
     return E[:, :31]
 
-def encaja(E, frases, previo=None, margen=None, huec=-.9):
+def encaja(E, frases, previo=None, margen=None, huec=-.9, salta=None):
     """Coloca todas las letras en su sitio (camino más probable). Entre frases puede haber cualquier cosa: coros, gritos…
     previo: segundo aproximado de cada frase; margen: cuánto puede separarse. Devuelve [(frase, palabra, primer cuadro, último, acierto)] y el acierto medio"""
     tok, que, pen = [], [], []                                            # estados: 0 silencio, -1 hueco entre frases
@@ -134,6 +134,8 @@ def encaja(E, frases, previo=None, margen=None, huec=-.9):
         lim = [(ini[i], int((previo[i] - margen[i]) * FPS), int((previo[i] + margen[i]) * FPS)) for i in ini]
         # y ninguna frase se estira más de lo que se tarda en cantarla: si no, el final de la canción se iba detrás de los coros
         lim += [(fin[i], 0, int((previo[i] + margen[i] + 4 + .8 * len(frases[i][1].split())) * FPS)) for i in fin]
+    # salta: lo que cuesta dar una frase por ausente (grabaciones recortadas)
+    H = np.array([k for k, (i, j) in enumerate(que) if tok[k] == -1]); antes = np.zeros(N, int); antes[H[1:]] = H[:-1]
     letra = tok > 0
     igual = np.zeros(N, bool); igual[2:] = letra[2:] & (tok[2:] == tok[:-2])
     for t in range(F):
@@ -141,7 +143,11 @@ def encaja(E, frases, previo=None, margen=None, huec=-.9):
         a = D; b = np.full(N, -1e9, 'f4'); b[1:] = D[:-1]; c = np.full(N, -1e9, 'f4'); c[2:] = np.where(letra[2:] & ~igual[2:] & (tok[1:-1] == 0), D[:-2], -1e9)
         # el hueco entre frases también se puede saltar
         M = np.stack([a, b, c]); k = M.argmax(0)
-        D = M[k, np.arange(N)] + e; atras[t] = k
+        D = M[k, np.arange(N)] + e
+        if salta:
+            w = a[H[:-1]] - salta + e[H[1:]]; q = w > D[H[1:]]
+            D[H[1:][q]] = w[q]; k[H[1:][q]] = 3
+        atras[t] = k
         if lim:
             for q, x, y in lim:
                 if t < x or t > y and k[q] != 0:
@@ -152,7 +158,7 @@ def encaja(E, frases, previo=None, margen=None, huec=-.9):
     cam = np.zeros(F, int)
     for t in range(F - 1, -1, -1):
         cam[t] = s
-        s -= int(atras[t][s])
+        s = antes[s] if atras[t][s] == 3 else s - int(atras[t][s])
     R = []
     pun = E[np.arange(F), np.maximum(tok[cam], 0)]
     for t in range(F):
@@ -214,7 +220,7 @@ def repasa(E, z, R, d0):
         ini.setdefault(r[0], r[2] / FPS)
     n = len(f); dif = np.array([ini.get(i, np.nan) - f[i][0] for i in range(n)]); w = seguras(R, n); w = np.where(np.isnan(dif), 0, .05 + 1.3 * w); dif = np.where(np.isnan(dif), d0, dif)
     # el desfase que mejor explica a la mayoría de frases, con pocos cambios: las colocadas lejos por error no arrastran a las vecinas
-    B = np.arange(max(-40, dif.min()), min(40, dif.max()) + .26, .25)
+    B = np.arange(max(-150, dif.min()), min(150, dif.max()) + .26, .25)
     em = w[:, None] * np.maximum(0, 1 - np.abs(dif[:, None] - B) / .8)
     D, atr = em[0], np.zeros((n, len(B)), int)
     for i in range(1, n):
@@ -378,6 +384,15 @@ def prepara(v, versi, dur, ajusta=None, E=None):
         sal['cal']['por'] = 'ninguna letra encaja'
         return sal
     _, z, R, d0, cerca = m
+    if z['d'] - dur > 12:                                                # versión recortada: fuera las frases que no suenan
+        S = R
+        for c in (45, 80, 90, 100, 115, 130, 200, 300):                         # no más frases fuera de las que caben en lo recortado
+            Y = encaja(E, z['f'], salta=c)
+            if Y and 1 - len({r[0] for r in Y}) / len(z['f']) <= 1 - dur / z['d'] + .06:
+                S = Y
+                break
+        q = seguras(S, len(z['f'])); hay = sorted({r[0] for r in S}); z = dict(z, f=[z['f'][i] for i in hay])
+        R = [(hay.index(r[0]),) + tuple(r[1:]) for r in S]; sal['cal']['quitadas'] = len(q) - len(hay)
     Q, pre = repasa(E, z, R, d0)
     L = palabras(Q, z, en, dur)
     pal = np.array([r[4] for r in Q])
@@ -392,10 +407,10 @@ def prepara(v, versi, dur, ajusta=None, E=None):
     w = seguras(R, len(z['f'])); wi, wf = w[list(ini)], seguras(Q, len(z['f']))[[l[3] for l in L]]
     casa, cerca = [float(((d < k) * q).sum() / max(1e-6, q.sum())) for d, k, q in ((dis, .7, wi), (fin, .5, wf))]
     fin, oidas = fin[wf > .25] if (wf > .25).sum() > 3 else fin, float((wf > .25).mean())
-    sal['cal'] = {'letra': round(float(pal.mean()), 3), 'coincide': round(casa, 2), 'en su sitio': round(cerca, 2), 'se entiende': round(oidas, 2), 'dif50': round(float(np.median(fin)), 2), 'dif90': round(float(np.percentile(fin, 90)), 2), 'catalogo': round(z['d'], 1),
-                  'desfase': round(d0, 2), 'hablado': round(float(hablado / max(.1, cantado + hablado)), 2), 'frases': len(L)}
-    # dentro de un margen de ±1,6 s, acertar por azar a menos de medio segundo sería un 30 %
-    sal['ok'] = 2 if cerca >= .68 and casa >= .6 and oidas > .5 and pal.mean() > .08 else 1 if cerca >= .5 and casa >= .45 and oidas > .35 and pal.mean() > .05 else 0
+    sal['cal'].update({'letra': round(float(pal.mean()), 3), 'coincide': round(casa, 2), 'en su sitio': round(cerca, 2), 'se entiende': round(oidas, 2), 'dif50': round(float(np.median(fin)), 2), 'dif90': round(float(np.percentile(fin, 90)), 2), 'catalogo': round(z['d'], 1),
+                  'desfase': round(d0, 2), 'hablado': round(float(hablado / max(.1, cantado + hablado)), 2), 'frases': len(L)})
+    # Con la letra de otra canción, «coincide» no pasa de 0,25 (medido en 8 cruces). El acierto por letra es más bajo en inglés y no sirve solo
+    sal['ok'] = 2 if casa >= .5 and cerca >= .68 and oidas > .45 and pal.mean() > .035 else 1 if casa >= .42 and cerca >= .5 and oidas > .35 and pal.mean() > .03 else 0
     return sal
 
 def mp3(y, f, kbps):
