@@ -4,6 +4,7 @@
 <script>/* enlaces y QR de antes: siguen entrando en el Party */
 if(/(sala|cara|pizarra)=/.test(location.hash))location.replace('juegos/party/'+location.hash);</script>
 <style>
+@font-face{font-family:Lilita;src:url(comun/letras/lilita.woff2) format('woff2');font-display:swap}@font-face{font-family:Baloo;src:url(comun/letras/baloo.woff2) format('woff2');font-weight:400 800;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#060720;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
 body{background:radial-gradient(60vmax 50vmax at 15% 10%,#2b43ff66,transparent),radial-gradient(60vmax 50vmax at 90% 85%,#b32bd155,transparent),#060720;min-height:100vh;padding:5vh 4vw;display:flex;flex-direction:column}
 h1{margin:0;font-size:7.4vmin;font-weight:900;letter-spacing:-.02em}.cu{display:grid;grid-template-columns:1fr 22vw;grid-gap:3vw;flex:1;align-items:center}.js{display:grid;grid-template-columns:repeat(auto-fit,minmax(19vw,1fr));grid-gap:2.2vw}
@@ -14,6 +15,10 @@ h1{margin:0;font-size:7.4vmin;font-weight:900;letter-spacing:-.02em}.cu{display:
 .q{text-align:center;font-size:2.7vmin;color:#cdd6ff}.q svg{width:100%;border-radius:2vmin;margin:1vmin 0}.q b{color:#fff;font-size:3.4vmin}.pie{display:flex;justify-content:space-between;color:#9fb0f5;font-size:2.5vmin;margin-top:2vh}.pie button{font:700 2.5vmin system-ui;color:#fff;background:#ffffff22;border:0;border-radius:2vmin;padding:1vmin 2.4vmin}
 #mo{display:none;text-align:center;margin:auto;font-size:20px;line-height:1.45;max-width:420px}#mo div{font-size:80px;animation:sal .8s infinite ease-in-out alternate}
 @media(orientation:portrait){.cu{grid-template-columns:1fr}.js{grid-template-columns:1fr}.q{max-width:60vw;margin:auto}}
+/* 2.5: portada más viva */
+body{font-family:Baloo,system-ui,Roboto,sans-serif;position:relative;overflow-x:hidden}body:before,body:after{content:'';position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(40,120,255,.35),rgba(40,120,255,0));left:-20vmax;top:-30vmax;animation:flota 16s infinite ease-in-out alternate}body:after{left:auto;top:auto;right:-22vmax;bottom:-34vmax;background:radial-gradient(closest-side,rgba(255,60,190,.32),rgba(255,60,190,0));animation-duration:21s}@keyframes flota{to{transform:translate(14vmax,9vmax)}}
+h1{font:400 10vmin/1 Lilita,system-ui;letter-spacing:.01em;align-self:flex-start;background:linear-gradient(100deg,#6ff0ff,#9a9bff 35%,#ff7ad9 65%,#ffd76a);-webkit-background-clip:text;color:transparent;-webkit-filter:drop-shadow(0 .6vmin 0 #12093f);filter:drop-shadow(0 .6vmin 0 #12093f)}
+.j{position:relative;overflow:hidden;border:.4vmin solid #ffffff4d;align-self:stretch;transition:transform .2s;text-shadow:0 .2vmin .7vmin #0006}.j:before{content:'';position:absolute;left:-25%;top:-30%;width:85%;height:70%;background:radial-gradient(closest-side,#ffffff4d,#fff0)}.j .im{background:radial-gradient(circle at 50% 40%,#ffffff40,#0a0a2e66 75%);flex:none}.j .im b{-webkit-filter:drop-shadow(0 1.4vmin 1.4vmin #0007);filter:drop-shadow(0 1.4vmin 1.4vmin #0007)}.j strong{font:400 5.2vmin/1.05 Lilita,system-ui}.j span{line-height:1.25}.j em{line-height:1.2}.j.tvf{transform:scale(1.035)}.js .j{animation:sube .5s both cubic-bezier(.2,.9,.3,1)}.js .j:nth-child(2){animation-delay:.08s}.js .j:nth-child(3){animation-delay:.16s}@keyframes sube{from{opacity:0;transform:translateY(5vh)}}
 </style></head><body>
 <h1>Juegos en Familia</h1><div class="cu"><div class="js" id="js"></div><div class="q" id="q"></div></div><div class="pie"><span id="ver"></span><span id="sa"></span></div>
 <div id="mo"><div>🎮</div><p><b>¡Conectado a la tele!</b><br>Elegid el juego con el mando y tu móvil entrará solo.</p></div>

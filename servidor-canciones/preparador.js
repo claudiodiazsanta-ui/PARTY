@@ -9,7 +9,9 @@ const MONO=globalThis.Analizar.mono,sleep=ms=>new Promise(r=>setTimeout(r,ms)),c
 class Mala extends Error{}
 const ff=(a,max)=>new Promise((ok,no)=>{const p=spawn('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe',...a],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),600000),L=[];let n=0;p.stdout.on('data',b=>{n+=b.length;if(n>max)p.kill('SIGKILL');else L.push(b)});p.on('error',e=>{clearTimeout(t);no(e)});p.on('close',(c,s)=>{clearTimeout(t);n>max?no(new Mala('Es muy larga: como mucho 10 minutos')):c?no(new Mala('El archivo está estropeado o no lleva sonido')):ok(Buffer.concat(L))})});
 /* correcciones.json (opcional, junto al índice): {"archivo.mp3":{"titulo":"…","cantante":"…"}} */
-const arregla=n=>{try{const c=JSON.parse(fs.readFileSync(path.join(path.dirname(INDICE),'correcciones.json'),'utf8'));return c[n]||{}}catch(e){return{}}};
+const junto=f=>{try{return JSON.parse(fs.readFileSync(path.join(path.dirname(INDICE),f),'utf8'))}catch(e){return{}}};
+/* fichas.json lo escribe carpeta.py al confirmar la canción en un catálogo. Lo corregido a mano manda */
+const arregla=n=>{const z=junto('fichas.json')[n]||{},o={};if(z.c&&z.titulo){o.titulo=z.titulo;o.cantante=z.cantante}return Object.assign(o,junto('correcciones.json')[n])};
 const etiqueta=(n,real,todos)=>{const e=Etiquetas(new Uint8Array(fs.readFileSync(path.join(CARPETA,real))),path.basename(n),n.includes('/')?n.split('/')[0]:'',todos.map(x=>path.basename(x)));return Object.assign(e,arregla(n))};
 /* Al cambiar la carpeta se repasan los nombres de todas: una canción nueva puede aclarar quién canta otra. La corregida estrena número, y así la tele la cambia sola */
 const REV=()=>path.join(LISTAS,'revisiones.json'),leeRev=()=>{try{return JSON.parse(fs.readFileSync(REV(),'utf8'))}catch(e){return{}}};
@@ -38,7 +40,7 @@ async function prepara(n,real,id,todos,h){
   for(const n in x){const[,h,real]=x[n],id=clave(n,h),p=path.join(LISTAS,id);vivas.add(id);if(hecho||fs.existsSync(p+'.json')||fs.existsSync(p+'.mal')||(intentos[id]||0)>Date.now())continue;
    const t=Date.now();try{const j=await prepara(n,real,id,Object.keys(x),h);console.log('✅ '+j.titulo+' · '+((Date.now()-t)/1000).toFixed(1)+' s · fácil '+j.n.f.length+', medio '+j.n.m.length+', difícil '+j.n.d.length+', experto '+j.n.x.length)}
    catch(e){if(e instanceof Mala){fs.writeFileSync(p+'.mal',e.message);console.log('❌ '+n+': '+e.message)}else{intentos[id]=Date.now()+300000;console.log('⚠️ '+n+': '+(e.code||e.message)+'. Lo intento otra vez en 5 minutos')}}hecho=true}   /* de una en una, y se vuelve a mirar la carpeta */
-  if(!hecho){let m=0;try{m=fs.statSync(path.join(path.dirname(INDICE),'correcciones.json')).mtimeMs}catch(e){}const f=m+JSON.stringify(Object.keys(x).sort().map(n=>[n,x[n][1]]));if(f!==firma){firma=f;repasa(x)}}
+  if(!hecho){let m='';for(const q of ['correcciones.json','fichas.json'])try{m+=fs.statSync(path.join(path.dirname(INDICE),q)).mtimeMs+' '}catch(e){}const f=m+JSON.stringify(Object.keys(x).sort().map(n=>[n,x[n][1]]));if(f!==firma){firma=f;repasa(x)}}
   const R=leeRev();for(const k in R)if(vivas.has(k))vivas.add(R[k]);vivas.add('revisiones');vivas.add('latido');
   if(Date.now()-limpia>3600000&&Object.keys(x).length){limpia=Date.now();for(const f of fs.readdirSync(LISTAS)){const p=path.join(LISTAS,f);if(!vivas.has(f.split('.')[0])&&Date.now()-fs.statSync(p).mtimeMs>30*864e5)fs.rmSync(p)}}   /* copias preparadas de canciones quitadas hace más de un mes */
   await sleep(hecho?200:3000)}

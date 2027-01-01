@@ -171,6 +171,8 @@ function Pista(cv,op){
    if(v.ko){caja('liso',v.x+1,v.y,v.w-2,v.h,[.01,0,.04],.62);const hh=Math.min(v.w*.9/3.45,v.h*.17);caja('m9',cx-hh*1.725,v.y+v.h*.5-hh/2,hh*3.45,hh,BL,1);return}
    if(v.combo>4&&!(v.msg&&v.msg.n))num(v.combo,v.movil?v.x+v.w*.84:v.x+v.w-Math.min(v.w*.15,v.h*.22),v.y+v.h*(v.movil?.19:.16),Math.min(hw*.36,v.h*.17)*(1+.14*gol),.95);
   },
+  /* confeti para el final */
+  confeti(t){const c=[...C,ORO,BL];for(let i=0;i<64;i++){const v=.07+(i*37%17)/17*.09,y=((t*v+(i*.137)%1)%1.12-.06)*H,x=((i*.618)%1)*W+Math.sin(t*1.3+i)*W*.018,g=t*(1+i%4)+i,a=H*.011*(1+i%3*.35);cuelga('liso',x,y,a*1.1*Math.abs(Math.cos(t*3+i))+1,a*1.9,g,c[i%c.length],.95,.5)}},
   acaba(){if(!gl)return;gl.uniform2f(uS,W,H);gl.bufferSubData(gl.ARRAY_BUFFER,0,D.subarray(0,nq*36));gl.drawElements(gl.TRIANGLES,nq*6,gl.UNSIGNED_SHORT,0)},
   get piezas(){return nq}
  };

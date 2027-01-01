@@ -1,0 +1,106 @@
+[
+ {
+  "id": "barrio",
+  "titulo": "Noche de Barrio",
+  "tema": "Fiesta",
+  "bpm": 94,
+  "dur": 79.4,
+  "icono": "🌃",
+  "audio": "canciones/barrio.mp3",
+  "mapa": "canciones/barrio.json",
+  "cantante": "Ritmo en Familia"
+ },
+ {
+  "id": "cumbia",
+  "titulo": "La Cumbia del Salón",
+  "tema": "Fiesta",
+  "bpm": 98,
+  "dur": 81.2,
+  "icono": "🪗",
+  "audio": "canciones/cumbia.mp3",
+  "mapa": "canciones/cumbia.json",
+  "cantante": "Ritmo en Familia"
+ },
+ {
+  "id": "orbita",
+  "titulo": "Órbita Eléctrica",
+  "tema": "Eléctrica",
+  "bpm": 126,
+  "dur": 75.2,
+  "icono": "🚀",
+  "audio": "canciones/orbita.mp3",
+  "mapa": "canciones/orbita.json",
+  "cantante": "Ritmo en Familia"
+ },
+ {
+  "id": "campanas",
+  "titulo": "Campanas en Casa",
+  "tema": "Peques y Navidad",
+  "bpm": 112,
+  "dur": 62.8,
+  "icono": "🔔",
+  "audio": "canciones/campanas.mp3",
+  "mapa": "canciones/campanas.json",
+  "cantante": "Ritmo en Familia"
+ },
+ {
+  "id": "carefree",
+  "titulo": "Carefree",
+  "tema": "Pop",
+  "bpm": 96,
+  "dur": 105,
+  "icono": "🌻",
+  "autor": "Kevin MacLeod (incompetech.com) · CC BY 4.0",
+  "audio": "canciones/carefree.mp3",
+  "mapa": "canciones/carefree.json",
+  "cantante": "Kevin MacLeod"
+ },
+ {
+  "id": "volatil",
+  "titulo": "Volatile Reaction",
+  "tema": "Rock y acción",
+  "bpm": 155,
+  "dur": 105,
+  "icono": "🎸",
+  "autor": "Kevin MacLeod (incompetech.com) · CC BY 4.0",
+  "audio": "canciones/volatil.mp3",
+  "mapa": "canciones/volatil.json",
+  "cantante": "Kevin MacLeod"
+ },
+ {
+  "id": "ascensor",
+  "titulo": "Local Forecast – Elevator",
+  "tema": "Jazz",
+  "bpm": 110,
+  "dur": 105,
+  "icono": "🎷",
+  "autor": "Kevin MacLeod (incompetech.com) · CC BY 4.0",
+  "audio": "canciones/ascensor.mp3",
+  "mapa": "canciones/ascensor.json",
+  "cantante": "Kevin MacLeod"
+ },
+ {
+  "id": "ragtime",
+  "titulo": "Fig Leaf Times Two",
+  "tema": "Piano",
+  "bpm": 117,
+  "dur": 105,
+  "icono": "🎹",
+  "autor": "Kevin MacLeod (incompetech.com) · CC BY 4.0",
+  "audio": "canciones/ragtime.mp3",
+  "mapa": "canciones/ragtime.json",
+  "cantante": "Kevin MacLeod"
+ },
+ {
+  "id": "gymnopedie",
+  "titulo": "Gymnopédie n.º 1",
+  "tema": "Clásica",
+  "bpm": 77,
+  "dur": 105,
+  "icono": "🎻",
+  "autor": "Erik Satie, por Kevin MacLeod (incompetech.com) · CC BY 4.0",
+  "audio": "canciones/gymnopedie.mp3",
+  "mapa": "canciones/gymnopedie.json",
+  "cantante": "Erik Satie"
+ }
+]

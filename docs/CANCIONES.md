@@ -28,5 +28,8 @@ En la tele: Ritmo → **Canciones** → QR → elige los archivos → espera al 
 ## Sin Syncthing
 `instalar.sh`, `canciones.py` y los programas de `ordenador/` hacen lo mismo con su propio puerto. Es la alternativa para quien no tenga Syncthing.
 
-## Canciones incluidas
-Nueve: cuatro compuestas para el juego y cinco libres de Kevin MacLeod (CC BY 4.0). Créditos en `juegos/ritmo/canciones/CREDITOS.md`. Para incluir otra libre: `herramientas/incluir.js`.
+## Canciones de prueba
+Desde la 2.5 la app no lleva canciones: solo salen las de la familia. Las nueve libres de antes (cuatro propias y cinco de Kevin MacLeod, CC BY 4.0) están en `pruebas/canciones/` y solo las usan las pruebas. Créditos en `pruebas/canciones/CREDITOS.md`.
+
+## Carátulas y nombres
+`carpeta.py` busca cada canción nueva y guarda `fichas.json` y `caratulas/` junto a su índice. Las que no encuentra se vuelven a mirar a la semana. Lo escrito a mano en `correcciones.json` manda siempre. Se apaga con `CARATULAS=0`.

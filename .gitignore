@@ -9,3 +9,4 @@ node_modules/
 enlace.txt
 *.bat.privado
 Enlazar*.bat
+__pycache__/

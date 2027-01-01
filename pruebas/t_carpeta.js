@@ -1,6 +1,6 @@
 // Carpeta del ordenador → VPS → tele. Prueba el servidor, los dos programas de sincronizar (Mac/Linux y Windows si hay pwsh) y la descarga en la tele
 const {monta,es,total,sleep}=require('./comun.js'),{spawn,execFile,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto');
-const R=__dirname+'/../servidor-canciones/',CAN=__dirname+'/../juegos/ritmo/canciones/',K=crypto.randomBytes(16).toString('hex'),tmp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'car-'));
+const R=__dirname+'/../servidor-canciones/',CAN=__dirname+'/canciones/',K=crypto.randomBytes(16).toString('hex'),tmp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'car-'));
 const corre=(c,a,e)=>new Promise(k=>execFile(c,a,{env:{...process.env,...e},timeout:50000},(x,o,r)=>k({c:x?x.code||1:0,o:o+r})));
 (async()=>{const PT=8395,D=tmp(),sv=spawn('python3',[R+'canciones.py',PT,D],{env:{...process.env,CLAVE:K},stdio:'ignore'}),U='http://127.0.0.1:'+PT;await sleep(700);
  const fir=async(m,r,o={})=>{const t=String(o.t||Math.floor(Date.now()/1000)),h=o.h||'',f=crypto.createHmac('sha256',o.k||K).update(m+'\n'+r+'\n'+t+'\n'+h).digest('hex');return fetch(U+(o.r||r),{method:m,headers:{'X-Hora':t,'X-Firma':f,'X-Hash':h},body:o.b})},lista=async()=>(await(await fir('GET','/lista')).text()).split('\n').filter(Boolean).map(l=>Buffer.from(l.split(' ')[0],'base64url').toString().normalize('NFC')).sort();

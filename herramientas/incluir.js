@@ -1,6 +1,6 @@
 // Mete una canción libre en la app: la recorta, la pasa a mp3 y prepara su mapa con el mismo analizador que usa el juego.
 // Uso: node incluir.js archivo id "Título" "Tema" icono "Cantante" "Autor y licencia" [segundos]
-const {execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),J=__dirname+'/../juegos/ritmo/js/',C=__dirname+'/../juegos/ritmo/canciones/';
+const {execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),J=__dirname+'/../juegos/ritmo/js/',C=__dirname+'/../pruebas/canciones/';
 const {analizar}=require(J+'analizar.js'),{montar,cuadra}=require(J+'mapa.js'),[,,f,id,titulo,tema,icono,cantante,autor,seg='105']=process.argv;
 (async()=>{const mp=C+id+'.mp3';execFileSync('ffmpeg',['-v','error','-y','-i',f,'-t',seg,'-map','0:a','-map_metadata','-1','-af','loudnorm=I=-15:TP=-1.5,afade=t=out:st='+(seg-4)+':d=4','-ar','44100','-ac','2','-b:a','128k',mp]);
  const b=execFileSync('ffmpeg',['-v','error','-i',mp,'-ac','1','-ar','44100','-f','f32le','-'],{maxBuffer:1e9}),x=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),a=await analizar(x);

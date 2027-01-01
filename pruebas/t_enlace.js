@@ -1,6 +1,6 @@
 // El código puesto de fábrica: la tele se enlaza sola, una vez, y ningún otro aparato de la wifi lo puede leer
-const {monta,es,total,sleep}=require('./comun.js'),fs=require('fs'),os=require('os'),path=require('path'),f=path.join(__dirname,'../juegos/ritmo/enlace.txt');
-(async()=>{if(fs.existsSync(f))throw new Error('ya hay un enlace.txt: no lo toco');const m=await monta(8411),c='familia:https://127.0.0.1:9999/x:'+'b'.repeat(48);
+const {monta,es,total,sleep}=require('./comun.js'),fs=require('fs'),os=require('os'),path=require('path'),R=path.join(__dirname,'../juegos/ritmo/enlace.txt');let f;
+(async()=>{if(fs.existsSync(R))throw new Error('hay un enlace.txt dentro del repositorio: no puede estar ahí');const m=await monta(8411);f=m.app+'/juegos/ritmo/enlace.txt';const c='familia:https://127.0.0.1:9999/x:'+'b'.repeat(48);
  try{const a=await m.tele();await sleep(3500);es(await a.evaluate('!RITMO.SI.puesto'),'la app pública no trae ningún enlace');await a.close();
   fs.writeFileSync(f,c+'\n');const b=await m.tele();await sleep(3500);es(await b.evaluate('RITMO.SI.puesto'),'la app privada se enlaza sola');
   await b.evaluate("RITMO.SI.pon('')");await b.reload();await sleep(3500);es(await b.evaluate('!RITMO.SI.puesto'),'si se desenlaza a mano, no se vuelve a poner');

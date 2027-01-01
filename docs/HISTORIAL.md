@@ -1,6 +1,12 @@
 # Historial
 
 ## 2.5 (versionCode 17)
+- Se retiran de la app las nueve canciones de ejemplo, a petición de la familia. Siguen en `pruebas/canciones/`.
+- Portada, sala, lista de canciones, presentación, resultados y podio rediseñados: carátula propia por canción (sale del título), personajes que bailan, estrellas, confeti y entradas animadas.
+- Al pasar por una canción suena un trozo, y el menú tiene sonidos. Se apaga en «Calibrar y ajustes».
+- Menú de juegos con la misma letra y estilo.
+- Carátula real del disco, nombre del disco y corrección automática de título y cantante. La busca el servidor de las canciones en el catálogo público de Deezer: solo se envía título y cantante, y solo se acepta si coinciden los dos. La tele la guarda y se ve sin internet. Si no aparece, queda la de colores.
+- El móvil enseña la canción que toca con su carátula.
 - Ritmo: el compás se sigue por tramos, aunque la canción cambie de velocidad, y se busca el «1» de cada compás. Todos los botones caen en la rejilla del compás.
 - Más botones en cada nivel, sin huecos: si se calla la voz, sigue el compás. Notas largas donde de verdad se sostiene una voz, guitarra o bajo. La zona de rayas «¡rápido!» desaparece: ahora son toques sueltos.
 - Duración máxima: 1:30, 2, 3, 4 minutos o entera. El recorte acaba en un «1» con un golpe final. La canción acaba al acabar los botones.

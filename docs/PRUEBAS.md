@@ -7,6 +7,7 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_juez.js` | Reglas de acierto y mapas |
 | `t_servidor.js` | Servidor, seguridad, 8 móviles a la vez |
 | `t_mp3.js` | El sonido empieza en la milésima correcta (usa los `.wav` de `herramientas/componer.js`) |
+| `t_caratulas.js` | Carátulas de punta a punta: carpeta, servidor, tele y móvil, con un catálogo de mentira |
 | `t_pantallas.js` | De 1 a 8 jugadores sin textos cortados ni encimados |
 | `t_app.js` | Menú, calibración y Party con sus partidas antiguas |
 | `t_partida.js grabacion.m4a` | 8 móviles con hasta 200 ms de retardo; móvil y tele cuentan igual |

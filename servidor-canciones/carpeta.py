@@ -3,7 +3,7 @@
 Solo biblioteca estándar. Entorno: CARPETA, PUERTO, CLAVE, DIRECCION (pública, https://…), INDICE (archivo de huellas).
 Escucha en 127.0.0.1; delante va nginx con https. Mismo protocolo firmado que canciones.py, así la tele usa el mismo código.
 La página del código solo se entrega si nginx añade «X-Sesion: si», cosa que hace después de comprobar la sesión."""
-import base64, hashlib, hmac, html, json, os, re, shutil, sys, threading, time, unicodedata
+import base64, hashlib, hmac, html, json, os, re, shutil, sys, threading, time, unicodedata, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 E = os.environ
@@ -13,6 +13,8 @@ if len(CLAVE) < 20:
     sys.exit('Falta la clave (20 letras o más)')
 MAX_ARCHIVO, MARGEN = 120_000_000, 600
 LISTAS = E.get('LISTAS') or os.path.join(os.path.dirname(INDICE), 'listas')
+FICHAS = os.path.join(os.path.dirname(INDICE), 'fichas.json')        # título, cantante, disco y carátula confirmados
+CARATULAS = os.path.join(os.path.dirname(INDICE), 'caratulas')
 TIPOS = ('.mp3', '.wma', '.opus', '.aiff', '.m4a', '.aac', '.wav', '.ogg', '.flac', '.mp4', '.mov')
 CERROJO = threading.Lock()
 
@@ -90,6 +92,9 @@ def estado(k, v):
     except (OSError, ValueError):
         pass
     p, r = os.path.join(LISTAS, i), {'k': k, 'n': n, 'id': i, 'h': v[1]}
+    z = FICHA.get(n) or {}
+    if z.get('h') == v[1] and z.get('c'):
+        r.update(c=z['c'], d=z.get('disco', ''))
     if os.path.exists(p + '.json'):
         return dict(r, e='lista')
     try:
@@ -97,6 +102,103 @@ def estado(k, v):
             return dict(r, e='mal', m=f.read(200))
     except OSError:
         return dict(r, e='espera' if trabaja() else 'parado')
+
+# ---- Carátulas: se busca cada canción en el catálogo público de Deezer. Solo se manda el título y el cantante, y solo se acepta si los dos coinciden.
+def lee(ruta):
+    try:
+        with open(ruta, encoding='utf-8') as f:
+            x = json.load(f)
+        return x if isinstance(x, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+FICHA = lee(FICHAS)
+BUSCADOR = E.get('BUSCADOR', 'https://api.deezer.com/search?limit=50&q=')
+FOTOS = E.get('FOTOS', r'https://[a-z0-9.-]+\.dzcdn\.net/')
+
+def llano(s):
+    s = unicodedata.normalize('NFD', unicodedata.normalize('NFKC', str(s or ''))).encode('ascii', 'ignore').decode().lower()
+    return ' '.join(re.sub('[^a-z0-9]+', ' ', s).split())
+
+def dentro(a, b):
+    """a aparece en b como palabras enteras"""
+    return bool(a) and ' %s ' % a in ' %s ' % b
+
+def baja(url, tope):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20) as r:
+        b = r.read(tope + 1)
+    if len(b) > tope:
+        raise ValueError('demasiado grande')
+    return b
+
+def parecido(titulo, cantante, datos):
+    """El resultado que es esa canción, con el título y el cantante ya limpios, o None"""
+    partes, mejor = [x.strip() for x in re.split(r'\s+[-–—|]\s+', unicodedata.normalize('NFKC', titulo)) if x.strip()], None
+    for i, z in enumerate(datos if isinstance(datos, list) else []):
+        try:
+            art, tit, disco, foto = z['artist']['name'], z['title_short'], z['album']['title'], z['album']['cover_big']
+        except (KeyError, TypeError):
+            continue
+        a, t = llano(art), llano(tit)
+        if not a or not t or not re.match(FOTOS, str(foto)):
+            continue
+        suyo = dentro(a, llano(cantante)) or dentro(llano(cantante), a)
+        otra = [p for p in partes if llano(p) == a]                              # «Cantante - Título» o «Título - Cantante» metido en el título
+        if not suyo and not otra:
+            continue
+        resto = [p for p in partes if p not in otra] or partes
+        mio = next((p for p in resto if dentro(t, llano(p)) or dentro(llano(p), t)), None)
+        if not mio or min(len(llano(mio)), len(t)) < .4 * max(len(llano(mio)), len(t)):
+            continue
+        rara = bool(re.search(r'karaoke|tribute|tributo|cover|originally|made famous', llano(tit + ' ' + str(z.get('title')) + ' ' + disco)))
+        if rara:
+            continue
+        que = llano(disco + ' ' + str(z.get('title')))                          # mejor el disco original que un directo, una banda sonora o un recopilatorio
+        recop = 2 if re.search(r'exitos|greatest|hits|best of|coleccion|collection|banda sonora|soundtrack|motion picture|musical|live|directo|concert|tour|this is it|remix|albums|anthology|sinfonico|espanol de los|de los 80|80s', que) else 1 if re.search(r'deluxe|edition|version|juntos', que) else 0
+        if mejor is None or (recop, i) < mejor[0]:
+            mio = mio.capitalize() if mio.isupper() and len(mio) > 4 else mio
+            mejor = ((recop, i), {'titulo': mio[:40], 'cantante': (cantante if suyo and llano(cantante) == a and not cantante.isupper() else art)[:40], 'disco': str(disco)[:60], 'foto': foto})
+    return mejor and mejor[1]
+
+def ficha(titulo, cantante):
+    for q in dict.fromkeys((llano(cantante + ' ' + titulo), llano(titulo))):
+        d = parecido(titulo, cantante, json.loads(baja(BUSCADOR + urllib.parse.quote(q[:120]), 2_000_000)).get('data'))
+        if d:
+            b = baja(d.pop('foto'), 600_000)
+            if b[:3] != b'\xff\xd8\xff':
+                raise ValueError('no es una foto')
+            d['c'] = hashlib.sha256(b).hexdigest()[:40]
+            os.makedirs(CARATULAS, exist_ok=True)
+            with open(os.path.join(CARATULAS, d['c'] + '.tmp'), 'wb') as f:
+                f.write(b)
+            os.replace(os.path.join(CARATULAS, d['c'] + '.tmp'), os.path.join(CARATULAS, d['c'] + '.jpg'))
+            return d
+        time.sleep(1)
+    return {}
+
+def caratulas():
+    """Una canción cada vez y sin prisa. Lo que no se encuentra se vuelve a mirar a la semana; si no hay internet, a los diez minutos"""
+    while True:
+        espera = 15
+        try:
+            si, _ = mira()
+            for k, v in sorted(si.items()):
+                e = estado(k, v)
+                z = FICHA.get(e['n']) or {}
+                if e['e'] != 'lista' or z.get('h') == v[1] and (z.get('c') or time.time() - z.get('t', 0) < 604800):
+                    continue
+                j = lee(os.path.join(LISTAS, e['id'] + '.json'))
+                d = ficha(str(j.get('titulo') or ''), str(j.get('cantante') or ''))
+                FICHA[e['n']] = dict(d, h=v[1], t=int(time.time()))
+                with open(FICHAS + '.tmp', 'w', encoding='utf-8') as f:
+                    json.dump(FICHA, f, ensure_ascii=False)
+                os.replace(FICHAS + '.tmp', FICHAS)
+                print(('🖼️ %s · %s · %s' % (d['titulo'], d['cantante'], d['disco'])) if d else '🖼️ sin carátula: ' + e['n'], flush=True)
+                time.sleep(1.5)
+        except Exception as x:
+            print('Carátulas: lo intento luego (%s)' % type(x).__name__, flush=True)
+            espera = 600
+        time.sleep(espera)
 
 def trabaja():
     try:
@@ -170,9 +272,9 @@ class H(BaseHTTPRequestHandler):
         if self.path == '/preparadas':
             return self.di(200, json.dumps([estado(k, v) for k, v in sorted(si.items())]).encode(), 'application/json')
         v = si.get(self.path[3:]) if self.path.startswith('/a/') else None
-        m = re.fullmatch(r'/p/([0-9a-f]{40}\.(?:json|mp3))', self.path)
+        m = re.fullmatch(r'/p/([0-9a-f]{40}\.(?:json|mp3|jpg))', self.path)
         if m:
-            v = (os.path.join(LISTAS, m.group(1)),)
+            v = (os.path.join(CARATULAS if m.group(1).endswith('jpg') else LISTAS, m.group(1)),)
         try:
             f = open(v[0], 'rb') if v else None
         except OSError:
@@ -192,4 +294,6 @@ class S(ThreadingHTTPServer):
 if __name__ == '__main__':
     print('Carpeta de canciones en el puerto', PUERTO, flush=True)
     threading.Thread(target=vigila, daemon=True).start()
+    if E.get('CARATULAS', '1') != '0':
+        threading.Thread(target=caratulas, daemon=True).start()
     S(('127.0.0.1', PUERTO), H).serve_forever()

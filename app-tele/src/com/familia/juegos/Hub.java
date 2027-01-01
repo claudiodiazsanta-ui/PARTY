@@ -37,7 +37,7 @@ public class Hub {
 
     static final int MAX = 1000000, MAX_CONN = 140;
     static final long MAX_SONG = 130000000L;
-    static final Pattern FILE = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}"), SONG = Pattern.compile("[a-z0-9]{6,16}\\.(wav|aud|json|meta)");
+    static final Pattern FILE = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}"), SONG = Pattern.compile("[a-z0-9]{6,16}\\.(wav|aud|json|meta|jpg)");
     static final Pattern TOPIC = Pattern.compile("pfam1/[A-Z0-9]{6}/[A-Za-z0-9/]{1,60}");
     final Source src;
     final Set<Client> clients = new HashSet<Client>();
@@ -159,7 +159,7 @@ public class Hub {
     static String type(String f) {
         return f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".js") ? "text/javascript; charset=utf-8" : f.endsWith(".css") ? "text/css; charset=utf-8"
                 : f.endsWith(".json") || f.endsWith(".meta") ? "application/json; charset=utf-8" : f.endsWith(".mp3") ? "audio/mpeg" : f.endsWith(".wav") ? "audio/wav"
-                : f.endsWith(".png") ? "image/png" : f.endsWith(".svg") ? "image/svg+xml" : f.endsWith(".mp4") ? "video/mp4" : "application/octet-stream";
+                : f.endsWith(".png") ? "image/png" : f.endsWith(".jpg") ? "image/jpeg" : f.endsWith(".svg") ? "image/svg+xml" : f.endsWith(".mp4") ? "video/mp4" : "application/octet-stream";
     }
     /** Ruta limpia, o null si no se puede servir. Cada tramo tiene que empezar por letra o número: así no existen "..", "." ni archivos ocultos. */
     static String clean(String path) {
@@ -198,12 +198,12 @@ public class Hub {
             if (mine && songs != null && path.startsWith("/canciones/")) {
                 String f = path.substring(11);
                 if (m.equals("DELETE") && f.matches("[a-z0-9]{6,16}")) {
-                    for (String x : new String[]{".meta", ".json", ".wav", ".aud"}) new File(songs, f + x).delete();
+                    for (String x : new String[]{".meta", ".json", ".wav", ".aud", ".jpg"}) new File(songs, f + x).delete();
                     reply(out, m, 200, js, "{}".getBytes("UTF-8"));
                     return true;
                 }
                 if (m.equals("PUT") && SONG.matcher(f).matches()) {
-                    if (len <= 0 || len > (f.endsWith(".meta") ? 2000 : f.endsWith(".json") ? 3000000 : MAX_SONG)) { reply(out, m, 413, tx, no); return false; }
+                    if (len <= 0 || len > (f.endsWith(".meta") ? 2000 : f.endsWith(".json") ? 3000000 : f.endsWith(".jpg") ? 1000000 : MAX_SONG)) { reply(out, m, 413, tx, no); return false; }
                     if (songs.getUsableSpace() < len + 200000000L) { reply(out, m, 507, tx, no); return false; }
                     File t = new File(songs, f + "." + Long.toHexString(System.nanoTime()) + ".part");
                     boolean ok = false;

@@ -1,7 +1,7 @@
 // Compone las 4 canciones propias del juego, las graba en mp3 y crea sus mapas con las notas exactas.
 // Uso: node herramientas/componer.js   (necesita ffmpeg)
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),{montar}=require('../juegos/ritmo/js/mapa.js');
-const OUT=path.join(__dirname,'../juegos/ritmo/canciones'),SR=44100,hz=m=>440*Math.pow(2,(m-69)/12);
+const OUT=path.join(__dirname,'../pruebas/canciones'),SR=44100,hz=m=>440*Math.pow(2,(m-69)/12);
 let sd=7;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x3fffffff-1};
 function Mesa(seg){
  const N=Math.ceil(seg*SR),L=new Float32Array(N),R=new Float32Array(N),eL=new Float32Array(N),eR=new Float32Array(N);
