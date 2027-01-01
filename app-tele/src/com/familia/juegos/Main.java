@@ -135,7 +135,7 @@ public class Main extends Activity {
         @JavascriptInterface public void info(String j) { if (hub != null) hub.info(j); }
         /** Copia de las partidas dentro de la app, por si el navegador interno no llega a guardarlas. */
         @JavascriptInterface public void put(String k, String v) {
-            if (k == null || !(k.startsWith("pf3_") || k.startsWith("rt_"))) return;
+            if (k == null || !(k.startsWith("pf3_") || k.startsWith("rt_") || k.startsWith("bg_"))) return;
             if (v == null || v.length() == 0) data.edit().remove(k).apply(); else if (v.length() < 400000) data.edit().putString(k, v).apply();
         }
         @JavascriptInterface public String get(String k) { return data.getString(k, ""); }

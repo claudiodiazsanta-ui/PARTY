@@ -1,0 +1,4 @@
+// Un móvil sigue a la tele de Ritmo a Bingo y vuelta, y el Bingo le propone el nombre que ya usaba
+const {monta,es,total,sleep}=require('./comun.js');
+(async()=>{const m=await monta(8680),tv=await m.tele(),a=await m.movil('Ana','m');await a.waitForURL(/ritmo\/mando/,{timeout:9000});await sleep(3500);await tv.goto(m.B+'juegos/bingo/?tv=1');await a.waitForURL(/bingo\/mando/,{timeout:12000});es(true,'de Ritmo a Bingo');await a.waitForFunction("window.MANDO&&MANDO.ST&&document.querySelector('#nom')");es(await a.inputValue('#nom')==='Ana','ya sabe cómo se llama');
+ await sleep(3500);await tv.goto(m.B+'juegos/ritmo/?tv=1');await a.waitForURL(/ritmo\/mando/,{timeout:12000});es(true,'de Bingo a Ritmo');es(!m.err.length,'sin errores',m.err.slice(0,3).join(' | '));await m.fin();total();process.exit()})().catch(e=>{console.log(e);process.exit(1)});

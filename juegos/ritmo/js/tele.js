@@ -184,7 +184,7 @@ function bucle(n){
  const G=$('#gran'),sq=s-J.q0,q=J.pausa?J.cta:sq<-.05&&sq>-3?Math.ceil(-sq):sq<.5&&sq>=-.05?'¡Ya!':'';if(G&&G._t!==q){G._t=q;G.innerHTML=sem(q||'')}
  if(!J.pausa&&!J.fin&&(s>J.dur+.5||J.ter&&ya>J.ter))acabaCan();
 }
-const VER='2.3';requestAnimationFrame(bucle);
+const VER='2.4';requestAnimationFrame(bucle);
 
 function pausa(){if(!J||J.pausa||J.fin||J.z===null)return;J.tp=(performance.now()-J.z)/1000;J.pausa=true;J.cta='';J.js.forEach(p=>p.ab=[false,false,false]);ac.suspend();P.med=medio();guarda();publica();menuPausa()}
 function menuPausa(){ui.innerHTML='<div class="caja" style="width:44vw;margin:14vh 0 0 18vw;text-align:center"><h2>⏸️ Pausa</h2>'+[['sigue','▶️ Continuar','p'],['otravez','🔁 Empezar la canción de nuevo',''],['calpausa','🎚️ Ajustar el retardo a mano',''],['dejar','🚪 Salir y continuar otro día','r']].map(b=>'<button class="'+b[2]+'" data-a="'+b[0]+'" style="width:100%;margin-bottom:1.4vh">'+b[1]+'</button>').join('')+'</div>'}

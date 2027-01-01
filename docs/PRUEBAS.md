@@ -15,6 +15,13 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_dificil.js` | Grabaciones flojas, saturadas, con silencios, cortas o rotas |
 | `t_carpeta.js` | Carpeta → VPS → tele, con los programas de Mac/Linux y Windows |
 | `t_canciones.js carpeta` | Analiza una carpeta de canciones y valora sus mapas |
+| `t_bingo_reglas.js` | Sorteo, cartones, línea, bingo, dinero, apodos y que no falte ninguna grabación |
+| `t_bingo_partida.js` | Partidas completas en la tele, cierres a mitad, deshacer, dinero, todos los bombos y fallos de dibujo |
+| `t_bingo_moviles.js` | 9 móviles: cartones, marcas, cantar a la vez, cortes de wifi, recargas y quien llega tarde |
+| `t_bingo_mando.js 50` | Pulsa el mando al azar por todo el bingo, con apagones |
+| `t_bingo_pantallas.js` | Todas las pantallas en 3 teles y 4 móviles, con 16 jugadores y nombres largos |
+| `t_bingo_seguir.js` | El móvil cambia de juego con la tele |
+| `t_bingo_foto.js` | Lectura de cartones por foto y su repaso |
 | `contraste.py` | Compara con otro analizador independiente (librosa) |
 
 Además, el recorrido completo con dos Syncthing reales, nginx y https (ordenador → servidor → tele) y la auditoría de cortes de conexión se guardan con la instalación del servidor.
@@ -23,4 +30,6 @@ Además, el recorrido completo con dos Syncthing reales, nginx y https (ordenado
 15 canciones libres de varios estilos. En 13, más del 90 % de las notas de nivel medio caen a menos de 50 ms de un golpe según un analizador independiente. Las dos flojas son piano muy suave: 81 % y 58 % en difícil.
 
 ## Sin probar en aparatos reales
-Xiaomi Box con la 2.1 (fluidez, calor, calidad automática), iPhone y Android de verdad, la wifi de casa, que la pantalla del móvil no se apague, y la carpeta con un ordenador y una tele de verdad.
+Del bingo: la fluidez del bombo en la Xiaomi Box, cómo suenan las voces y la música por los altavoces, la cámara de iPhone y Android, y la lectura con fotos de vuestros cartones.
+
+Del resto: Xiaomi Box con la 2.1 (fluidez, calor, calidad automática), iPhone y Android de verdad, la wifi de casa, que la pantalla del móvil no se apague, y la carpeta con un ordenador y una tele de verdad.

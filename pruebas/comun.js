@@ -2,7 +2,7 @@
 const {spawn,execFileSync}=require('child_process'),path=require('path'),fs=require('fs'),os=require('os'),{chromium}=require('playwright');
 const R=path.join(__dirname,'..'),TV='Mozilla/5.0 (Linux; Android 11; MiTV) AppleWebKit/537.36 Chrome/100.0 Safari/537.36 FamiliaTV/1';
 exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
-exports.monta=async(puerto,dir)=>{const c=fs.mkdtempSync(path.join(os.tmpdir(),'hc-')),s=dir||fs.mkdtempSync(path.join(os.tmpdir(),'can-'));execFileSync('javac',['-nowarn','-d',c,R+'/app-tele/src/com/familia/juegos/Hub.java',R+'/pruebas/HubMain.java'],{stdio:'ignore'});
+exports.monta=async(puerto,dir)=>{const c=fs.mkdtempSync(path.join(os.tmpdir(),'hc-')),s=dir||fs.mkdtempSync(path.join(os.tmpdir(),'can-'));execFileSync('javac',['-nowarn','-cp',c,'-d',c,R+'/app-tele/src/com/familia/juegos/Hub.java',R+'/pruebas/HubMain.java'],{stdio:'ignore'});
  const p=spawn('java',['-cp',c,'HubMain',R,s,String(puerto)],{stdio:['ignore','pipe','ignore']});const l=String(await new Promise(r=>p.stdout.once('data',r)));const pt=+l.trim().split(' ')[1],B='http://127.0.0.1:'+pt+'/';
  const nav=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']}),err=[];
  const mira=(pg,n)=>{pg.on('pageerror',e=>err.push(n+': '+e.message));pg.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))err.push(n+': '+m.text())})};
