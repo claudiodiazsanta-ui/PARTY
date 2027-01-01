@@ -30,9 +30,9 @@ const PIT={f0:1200,f1:2800,d:.08};
 function pitido(S){const n=Math.round(PIT.d*S),L=[];for(let i=0;i<n;i++){const t=i/S,f=2*Math.PI*(PIT.f0*t+(PIT.f1-PIT.f0)*t*t/2/PIT.d),w=Math.sin(Math.PI*i/n);L.push({c:w*Math.cos(f),s:w*Math.sin(f)})}return L}
 /* Distingue a quien canta de la música de la tele. Donde no toca cantar se aprende cuánto se cuela (ru) y donde toca, lo fuerte que se oye (vo).
    Ojo: mucha gente canta también donde no hay letra. Por eso cuenta lo habitual y no lo más fuerte, y nunca se pone el listón por encima de la propia voz */
-function Puerta(){let A=[],B=[],ru=-53,vo=null,k=0,u=-46,um=0,ut=-9,cal=null,sal=0;const pc=(L,p)=>{const o=L.slice().sort((a,b)=>a-b);return o[Math.floor(o.length*p)]},
+function Puerta(){let A=[],B=[],ru=-53,vo=null,k=0,u=-46,um=0,ut=-9,cal=null;const pc=(L,p)=>{const o=L.slice().sort((a,b)=>a-b);return o[Math.floor(o.length*p)]},
  fija=()=>{u=ru+7;if(vo!==null&&vo-ru>9)u=Math.max(u,Math.min(u+2,vo-10));u=Math.max(-54,Math.min(-16,u))};return{
- callado(v){A.push(v);if(A.length>500)A.shift();if(A.length>=25&&++k%10===0){ru=pc(A,.5);/* los pitidos de la prueba dicen cuánto se cuela de verdad: más que eso es que alguien canta */if(cal!==null)ru=Math.min(ru,cal+8);fija()}},
+ callado(v){A.push(v);if(A.length>500)A.shift();if(A.length>=25&&++k%10===0){ru=pc(A,.5);/* los pitidos de la prueba dicen cuánto se cuela de verdad: más que eso es que alguien canta */if(cal!==null)ru=Math.min(ru,cal+5);fija()}},
  cantando(v){B.push(v);if(B.length>600)B.shift();if(B.length>=50&&B.length%5===0){vo=pc(B,.75);fija()}},
  /* la prueba de micrófono: lo que suena la tele en este sitio */
  empieza(v){cal=v;ru=v-3;vo=null;A=[];B=[];fija()},
@@ -40,7 +40,7 @@ function Puerta(){let A=[],B=[],ru=-53,vo=null,k=0,u=-46,um=0,ut=-9,cal=null,sal
  get umbral(){return u},canta(f){return f.v>u},
  /* para empezar una nota hace falta claridad; para seguirla, menos: así no se corta en las consonantes ni en el vibrato */
  nota(f){const sigue=f.t-ut<.14&&f.t>=ut,d=sigue?Math.abs(vuelve(f.m-um)):9;if(!(f.v>u&&f.c>.62||sigue&&d<1.6&&f.c>.48&&f.v>u-5))return 0;
-  /* un salto de octava de un instante es un despiste del medidor; si dura, es de verdad */let m=f.m;const o=m-um;if(sigue&&Math.abs(Math.abs(o)-12)<1.3&&sal<3){sal++;m-=o>0?12:-12}else sal=0;um=m;ut=f.t;return m}}}
+  um=f.m;ut=f.t;return f.m}}}
 const vuelve=d=>{d=((d+6)%12+12)%12-6;return d};
 const X={Oido,Puerta,PIT,pitido};if(typeof module!=='undefined'&&module.exports)module.exports=X;else g.OIDO=X;
 })(typeof self!=='undefined'?self:this);

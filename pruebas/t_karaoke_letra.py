@@ -60,5 +60,11 @@ s = P([lrc(Z), lrc(F)], E); es(s['ok'] == 2 and error(s, F)[1] < .15, 'entre dos
 es(P([], E)['ok'] == 0 and P(['[00:01.00] \n[00:02.00] instrumental'], E)['ok'] == 0, 'sin letra, no la ofrece')
 q = F[17][0] - F[9][0]; F2 = F[:9] + [[a - q, b - q, w, [[x - q, y - q] for x, y in L]] for a, b, w, L in F[17:]]
 s2 = K.prepara(voz(F2, dur - q), [{'d': dur, 'l': lrc(F)}], dur - q, E=sonido(F2, dur - q)); es(s2['ok'] == 2 and len(s2['l']) == len(F2) and error(s2, F2)[1] < .3, 'versión recortada: quita las frases que no suenan y las demás quedan en su sitio', '%d de %d · %.3f' % (len(s2['l']), len(F), error(s2, F2)[1]) if s2['l'] else s2['cal'])
+F3 = F[:10] + F[11:]; s3 = K.prepara(v, [{'d': dur, 'l': lrc(F3)}], dur, E=sonido(F, dur)); T = [l for l in s3['l'] if all(w[2] == '♪' for w in l[2])]; H = F[10]
+es(s3['ok'] == 2 and len(T) >= 1 and all(l[0] > H[0] - .5 and l[1] < H[1] + .8 for l in T) and any(H[0] < n[0] < H[1] and not n[4] for n in s3['n']), 'lo que se canta sin estar escrito lleva notas y ♪, solo ahí y sin inventar palabras', [(l[0], l[1]) for l in T] + [round(H[0], 2), round(H[1], 2)])
+es(all(w[2] != '♪' for l in s['l'] for w in l[2]), 'con la letra completa no se añade nada')
+du = [n[5] for n in s['n'] if not n[4]]; tt = np.arange(K.SR * 4) / K.SR; to = lambda m: sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * k * tt) / k for k in range(1, 8)) * .1
+d1 = K.dudosas([[.5, 1., 64, 0, 0]], to(64).astype('f4'), 0)[0][5]; d2 = K.dudosas([[.5, 1., 64, 0, 0]], (to(64) + to(52)).astype('f4'), 0)[0][5]
+es(d1 == 0 and d2 == 1, 'una voz sola tiene la octava clara; un coro a dos alturas se marca como dudoso', 'en la canción de prueba %d de %d dudosas' % (sum(du), len(du)))
 es(all(a[1] <= b[0] + .01 for l in s['l'] for a, b in zip(l[2], l[2][1:])) and all(w[1] > w[0] for l in s['l'] for w in l[2]), 'las palabras van en orden y no se pisan')
 print('FALLAN %d' % mal if mal else 'TODO BIEN (%d)' % bien); sys.exit(bool(mal))

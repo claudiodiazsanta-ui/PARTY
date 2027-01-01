@@ -1,0 +1,11 @@
+// La wifi parpadea: la conexión se queda muda sin que nadie avise. Uso: node t_karaoke_red.js
+const {monta,es,total,sleep,pulsa}=require('./comun.js'),K=require('./karaoke_util.js');
+K.tope(100);(async()=>{const m=await monta(8352),s=await K.salas(7352),M=K.cancion(4),bib=await K.mete(m,'prueba0001',M),tv=await K.tele(m,s.url,bib);await tv.waitForFunction('KARAOKE.SA.on');const u=await tv.evaluate('KARAOKE.SA.url');
+ await pulsa(tv,'modo','todos');const A=await K.movil(m,u,'Wifi',{lag:150}),B=await K.movil(m,u,'Servidor',{lag:180,sinP2P:1});for(const p of[A,B])await K.activa(p);await tv.waitForFunction('KARAOKE.P.js.length===2&&KARAOKE.P.js.every(p=>KARAOKE.CON[p.id].mic)');
+ await pulsa(tv,'acan');await tv.waitForFunction("KARAOKE.fase==='canciones'");await pulsa(tv,'can','prueba0001');await K.calibra(tv,[A,B]);await pulsa(tv,'go');await tv.waitForFunction('KARAOKE.J&&KARAOKE.J.z0',null,{timeout:20000});const z=await K.z0(tv),t=x=>tv.waitForFunction(x=>(performance.now()-KARAOKE.J.z0)/1000>x,x,{timeout:60000}),pts=()=>tv.evaluate('Object.fromEntries(KARAOKE.J.js.map(p=>[p.n,p.jz.vivo]))');for(const p of[A,B])await p.evaluate(([z,M])=>SIM.canta(z,M,{}),[z,M]);
+ await t(8);const a=await pts();es(a.Wifi>300&&a.Servidor>300,'los dos puntúan',JSON.stringify(a));
+ s.congela();const c0=Date.now();await tv.waitForFunction('!KARAOKE.SA.on',null,{timeout:14000});es(Date.now()-c0<12500,'la tele se da cuenta de que la conexión está muerta',((Date.now()-c0)/1000).toFixed(1)+' s');
+ await sleep(1500);const b=await pts();es(b.Wifi>a.Wifi+300,'mientras, quien va por la wifi sigue puntuando',a.Wifi+' → '+b.Wifi);
+ s.descongela();const c1=Date.now();await tv.waitForFunction('KARAOKE.SA.on',null,{timeout:16000});await B.waitForFunction(()=>document.querySelector('#red').style.display==='none',null,{timeout:16000});es(Date.now()-c1<9000,'al volver, todos dentro otra vez solos',((Date.now()-c1)/1000).toFixed(1)+' s');
+ const d=await pts();await sleep(7000);const e=await pts();es(e.Servidor>d.Servidor+200&&e.Wifi>d.Wifi+200,'y los dos siguen puntuando en la misma canción',JSON.stringify(d)+' → '+JSON.stringify(e));es(await tv.evaluate('KARAOKE.J&&!KARAOKE.J.pausa'),'la canción no se ha parado');
+ es(!m.err.length,'sin errores',m.err.slice(0,3).join(' | '));s.fin();await m.fin();total();process.exit()})().catch(e=>{console.log(e);process.exit(1)});

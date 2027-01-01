@@ -21,9 +21,9 @@ let vu=0;const calla=()=>dc&&dc.readyState==='open'?performance.now()-vu:1e9,dir
 function manda(d,rapido){const s=JSON.stringify(d),hw=ws&&ws.readyState===1;if((rapido||!hw)&&directa())try{dc.send(s);return}catch(e){}if(hw)ws.send('{"t":"m","d":'+s+'}')}
 let esp=600;
 function conecta(){
- if(!SALA||muerta)return;let w;try{w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/[^/]*$/,'')+'ws')}catch(e){setTimeout(conecta,2000);return}
+ if(!SALA||muerta||ws)return;conecta.u=Date.now();let w;try{w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/[^/]*$/,'')+'ws')}catch(e){setTimeout(conecta,2000);return}
  ws=w;w.onopen=()=>w.send(JSON.stringify({t:'movil',sala:SALA,id}));
- w.onmessage=e=>{if(w!==ws)return;let o;try{o=JSON.parse(e.data)}catch(x){return}conecta.u=Date.now();
+ w.onmessage=e=>{if(w!==ws)return;let o;try{o=JSON.parse(e.data)}catch(x){return}conecta.u=Date.now();if(o.t==='v'){conecta.v=1;return}
   if(o.t==='ok'){esp=600;conecta.bien=Date.now();conecta.no=0;hay=!!o.tele;red();if(hay)presenta()}
   else if(o.t==='tele'){hay=!!o.on;red();if(hay)presenta()}
   else if(o.t==='no'){/* ya estuvimos dentro: quizá el servidor se ha reiniciado y la tele aún no ha vuelto. Se insiste un rato */if(o.m==='sala'&&conecta.bien){if(!conecta.no)conecta.no=Date.now();if(Date.now()-conecta.no<90000)return}muerta=true;ST=null;pinta(o.m==='llena'?'La sala está llena: caben 12 móviles.':'Esta sala ya no existe. Escanea otra vez el QR de la tele.')}
@@ -44,8 +44,11 @@ async function enlaza(){
 }
 /* la voz solo se manda si en la tele han encendido «oír las voces» */
 function voz(){if(!pc||!pc.env)return;const t=ST&&ST.oir&&MI.st?MI.st.getAudioTracks()[0]:null;if(pc.env.track!==t)pc.env.replaceTrack(t).catch(()=>{})}
-const pin=()=>{if(hay)manda({c:performance.now(),r:RJ.rtt===null?0:Math.round(RJ.rtt),d:directa()?1:0},true)};setInterval(()=>{if(dc&&hay&&calla()>5000){dc=null;RJ.limpia();enlaza()}pin()},500);
-setInterval(()=>{if(ws&&ws.readyState===1&&Date.now()-(conecta.u||0)>20000&&hay){try{ws.close()}catch(e){}}},5000);
+const pin=()=>{if(hay||dc&&dc.readyState==='open')manda({c:performance.now(),r:RJ.rtt===null?0:Math.round(RJ.rtt),d:directa()?1:0},true)};setInterval(()=>{if(dc&&hay&&calla()>5000){dc=null;RJ.limpia();enlaza()}pin()},500);
+/* latido con el servidor: si en 8 segundos no contesta, la conexión está muerta aunque el móvil no lo sepa. No se espera a que se cierre: se abre otra */
+function otra(){const w=ws;ws=null;hay=false;if(w)try{w.close()}catch(e){}red();esp=600;conecta()}
+setInterval(()=>{if(!ws||muerta)return;const n=Date.now();if(ws.readyState===1){const c=n-(conecta.u||n);if(c>(conecta.v?8000:20000)){otra();return}ws.send('{"t":"v"}')}else if(ws.readyState===0){if(!conecta.d)conecta.d=n;else if(n-conecta.d>7000){conecta.d=0;otra()}return}conecta.d=0},2500);
+const mira=()=>{if(document.hidden||muerta)return;esp=600;if(!ws)conecta();else if(ws.readyState===1&&Date.now()-(conecta.u||0)>6000)otra()};addEventListener('online',mira);addEventListener('pageshow',mira);document.addEventListener('visibilitychange',()=>setTimeout(mira,60));
 
 /* ---------- lo que dice la tele ---------- */
 async function llega(m){
@@ -117,10 +120,10 @@ function bucle(){requestAnimationFrame(bucle);const can=$('#can'),j=ST&&ST.fase=
  const no=$('#nota');if(no&&!j){const t=MI.n?NOM[((Math.round(MI.n)%12)+12)%12]:'–';if(no.textContent!==t)no.textContent=t}
  if(!j)return;const s=pos(performance.now());const pu=$('#pun');const px=ST.pu&&of?of[0].toLocaleString('es-ES'):'🎶';if(pu.t!==px){pu.t=px;pu.textContent=px}
  if(s===null||!mapa||mk!==(ST.can||{}).k){if(ST.pausa){$('#tur').textContent='⏸️ Pausa'}return}
- LE.pinta(s);
+ LE.pinta(s);if($('#fle').oq>0&&!/⏫|⏬/.test($('#fle').textContent))$('#fle').oq-=.5;
  /* flecha: por dónde va la voz respecto a la nota que toca */
  const h=s-.12,n=mapa.n.find(n=>h>=n[0]-.03&&h<=n[0]+n[1]),f=$('#fle'),a=$('#ace');let t='',u='',c='#fff';
- if(n&&LE.mia(n[3])){if(n[4]){t='💬';u='Hablado'}else if(MI.n){let d=MI.n-(mapa.af||0)-n[2];d=((d+6)%12+12)%12-6;if(Math.abs(d)<.9){t='🎯';u='¡Ahí!';c='#5dffb0'}else if(d<0){t='⬆️';u='Sube'}else{t='⬇️';u='Baja'}}else{t='🎤';u='¡Canta!'}f.textContent=t;a.textContent=u;a.style.color=c}
+ if(n&&LE.mia(n[3])){if(n[4]){t='💬';u='Hablado'}else if(MI.n){let d=MI.n-(mapa.af||0)-n[2];const k=Math.round(d/12),R=LE.reg||(LE.reg={});if(!n[5]){for(const x in R)R[x]*=.99;R[k]=(R[k]||0)+1}let kg=k,mx=0;for(const x in R)if(R[x]>mx){mx=R[x];kg=+x}d-=12*k;if(k!==kg&&!n[5]&&(f.oq=(f.oq||0)+1)>8){t=k<kg?'⏫':'⏬';u=k<kg?'Más agudo':'Más grave'}else if(Math.abs(d)<.9){t='🎯';u='¡Ahí!';c='#5dffb0'}else if(d<0){t='⬆️';u='Sube'}else{t='⬇️';u='Baja'}}else{t='🎤';u='¡Canta!'}f.textContent=t;a.textContent=u;a.style.color=c}
  else if(f.textContent){f.textContent='';if(!/🎵/.test(a.textContent))a.textContent=''}
 }
 requestAnimationFrame(bucle);

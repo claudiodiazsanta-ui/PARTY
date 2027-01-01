@@ -322,6 +322,24 @@ def suave(p, c, umbral):
             o[i] = np.nan
     return o
 
+def dudosas(N, v, af):
+    """Notas en las que no está claro si es la grave o la aguda: coros a dos alturas o voz muy ronca. Se mira si suenan los armónicos de una octava más abajo,
+    o si solo suenan los de una más arriba. En esas valen las dos octavas. Contrastado con pyin: caza entre 3 y 4 de cada 4 discrepancias"""
+    w = np.hanning(33); w /= w.sum()
+    z = np.convolve(v, w, 'same')[::4]; S = SR / 4; W = 1024; h = np.hanning(W)
+    for n in N:
+        n[5:] = [0]
+        if n[4]:
+            continue
+        a = max(0, int(n[0] * S) - W // 4); b = min(len(z), max(a + W, int((n[0] + n[1]) * S) + W // 4))
+        if b - a < W:
+            continue
+        X = sum(np.abs(np.fft.rfft(z[j:j + W] * h, 8192)) for j in range(a, b - W + 1, 256)); F = 440 * 2 ** ((n[2] + af - 69) / 12) * 8192 / S
+        g = lambda k: float(X[int(F * k * .97):int(F * k * 1.03) + 2].max()) if F * k < 3340 else 0.
+        tod = sum(g(k) for k in range(1, 7)); baja = sum(g(k - .5) for k in range(1, 7)); imp = g(1) + g(3) + g(5); par = g(2) + g(4) + g(6)
+        n[5] = int(baja > .25 * tod or imp < .5 * par)
+    return N
+
 def notas(L, v):
     """Notas que hay que cantar: dentro de cada palabra, los trozos en los que la voz se queda en un tono"""
     p, c, e, hz = tono(v)
@@ -396,7 +414,49 @@ def notas(L, v):
         if F and sum(n[1] for n in F if n[4]) > .55 * sum(n[1] for n in F):
             for n in F:
                 n[4] = 1
-    return [[round(n[0], 2), round(n[1], 2), n[2], n[3], n[4]] for n in N], af, hz
+    return [[round(n[0], 2), round(n[1], 2), n[2], n[3], n[4], n[5]] for n in dudosas(N, v, af)], af, hz
+
+def tarareo(L, v, en, dur):
+    """Trozos en los que se canta y la letra publicada no dice nada («oh, oh», adornos, coros): se ofrecen sus notas con ♪, sin inventar palabras"""
+    p, c, e, hz = tono(v)
+    on = en[en > 1e-3]
+    if len(on) < 200:
+        return []
+    um = np.percentile(on, 85) * .2
+    n = int(dur * 100); m = np.zeros(n, bool); k = min(n, len(en)); m[:k] = en[:k] > um
+    libre = np.ones(n, bool)
+    for l in L:
+        libre[max(0, int(l[0] * 100) - 20):int(l[1] * 100) + 20] = False
+    m &= libre
+    def trozos(x, junta):
+        R = []
+        for a, b in tramos01(x):
+            if R and a - R[-1][1] < junta:
+                R[-1][1] = b
+            else:
+                R.append([a, b])
+        return R
+    S = []
+    for a, b in trozos(m, 45):                                    # frases: silencios de menos de medio segundo no cortan
+        if b - a < 120:
+            continue
+        q = c[int(a * hz / 100):int(b * hz / 100)]
+        if len(q) < 20 or (q > .7).mean() < .5:                   # sin un tono claro no es canto (golpes, guitarra colada)
+            continue
+        W = []
+        for x, y in trozos(m[a:b], 8):                            # sílabas: lo que va seguido, en trozos de menos de un segundo
+            if y - x < 12:
+                continue
+            z = max(1, int(np.ceil((y - x) / 100)))
+            W += [[round((a + x + (y - x) * i / z) / 100, 2), round((a + x + (y - x) * (i + 1) / z) / 100, 2), '♪'] for i in range(z)]
+        while W:                                                  # líneas que caben en la pantalla
+            g = [w for w in W[:8]]; W = W[8:]
+            S.append([g[0][0], g[-1][1], g])
+    return S
+
+def tramos01(x):
+    d = np.diff(np.concatenate([[0], x.astype(int), [0]]))
+    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)))
 
 def prepara(v, versi, dur, ajusta=None, E=None):
     """v: la voz sola (mono, 44100)"""
@@ -437,6 +497,13 @@ def prepara(v, versi, dur, ajusta=None, E=None):
                   'desfase': round(d0, 2), 'hablado': round(float(hablado / max(.1, cantado + hablado)), 2), 'frases': len(L)})
     # Con la letra de otra canción, «coincide» no pasa de 0,25 (medido en 8 cruces). El acierto por letra es más bajo en inglés y no sirve solo
     sal['ok'] = 2 if casa >= .5 and cerca >= .68 and oidas > .45 and pal.mean() > .035 else 1 if casa >= .42 and cerca >= .5 and oidas > .35 and pal.mean() > .03 else 0
+    if sal['ok']:
+        T = tarareo(L, v, en, dur)
+        if T:
+            X = sorted([list(l[:3]) for l in L] + T, key=lambda l: l[0])
+            N, af, hz = notas(X, v)
+            sal.update(af=round(af, 3), l=[[round(l[0], 2), round(l[1], 2), l[2]] for l in X], n=N)
+            sal['cal']['sin palabras'] = round(float(sum(t[1] - t[0] for t in T)), 1)
     return sal
 
 def mp3(y, f, kbps):

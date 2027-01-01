@@ -35,6 +35,7 @@ web.on('upgrade',(q,so)=>{
    const g=Date.now()/1000|0;if(g!==c.seg){c.seg=g;c.n=0}if(++c.n>MAX.porSeg*(c.tele?4:1))continue;let o;try{o=JSON.parse(s)}catch(e){continue}if(o&&typeof o==='object')try{llega(c,o,s)}catch(e){}}});
 });
 function llega(c,o,s){
+ if(o.t==='v'){c.di({t:'v'});return}/* latido: quien no lo recibe sabe que su conexión está muerta */
  if(!c.sala){
   const q=String(o.sala||'');if(!/^[a-z2-9]{12}$/.test(q))return c.fuera();let z=S.get(q);
   if(o.t==='tele'){const ll=String(o.llave||'');if(ll.length<16||ll.length>80)return c.fuera();

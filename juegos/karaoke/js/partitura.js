@@ -30,6 +30,10 @@ g.Partitura=function(cv){
     /* lo que se ha clavado se rellena con el color de cada uno */
     let k=0;for(const j of o.js){const L=j.seg(i);if(L&&L.length){x.fillStyle=j.col;const h=al*.8/Math.max(1,Math.min(4,n)),yy=y-al*.4+(k%4)*h;for(const z of L){const a=P.xp+(z[0]-s)*P.pps;caja(a,yy,Math.max(3,(z[1]-z[0])*P.pps),h,h/2)}}k++}
     x.globalAlpha=1}
+   /* cada palabra, debajo de la nota en la que se canta. En dos alturas, para que no se pisen */
+   if(o.L){const L=o.L,f0=G*1.2,fin2=[-1e9,-1e9];x.textBaseline='alphabetic';for(let i=0;i<L.length;i++){const l=L[i];if(l[1]<ini)continue;if(l[0]>fin)break;const toca=!o.mia||o.mia(i).length>0;for(const w of l[2]){const px=P.xp+(w[0]-s)*P.pps;if(px>W)break;
+     x.font='800 '+f0+'px Baloo,sans-serif';const an=w.an||(w.an=x.measureText(w[2]).width/f0),b=w.fi===undefined?(w.fi=px>=fin2[0]?0:px>=fin2[1]?1:fin2[0]<=fin2[1]?0:1):w.fi;fin2[b]=px+an*f0+G*.35;if(fin2[b]<0)continue;
+     x.fillStyle=s>=w[0]&&s<w[1]+.05?'#00f0ff':w[1]<s?'rgba(255,255,255,.4)':toca?'#fff':'rgba(255,255,255,.4)';x.fillText(w[2],px,H-G*(b?.35:1.5))}}}
    /* la voz en directo */
    x.lineCap='round';x.lineJoin='round';let nj=0;for(const j of o.js){const k=nj++,p=j.pts;let on=false,ly=0,lx=0,lt=-9;x.strokeStyle=j.col;x.lineWidth=G*(n>4?.26:.36);x.shadowBlur=0;x.beginPath();
     for(let i=Math.max(0,p.length-90);i<p.length;i++){const q=p[i];if(q[0]<ini||!q[1]){on=false;continue}const a=P.xp+(q[0]-s)*P.pps,y=Math.max(G*.4,Math.min(H-G*.4,Y(q[1]+o.oc)));if(!on||q[0]-lt>.12||Math.abs(y-ly)>G*3)x.moveTo(a,y);else x.quadraticCurveTo(lx,ly,(lx+a)/2,(ly+y)/2);on=true;lx=a;ly=y;lt=q[0]}x.stroke();
