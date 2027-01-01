@@ -12,6 +12,11 @@ const tag=(t,c,enc)=>{const q=(k,s)=>{if(!s)return Buffer.alloc(0);const d=Buffe
  ['Amor - Odio','Pepa Ruiz','Pepa Ruiz - Amor - Odio.mp3','Amor - Odio','Pepa Ruiz'],
  ['Corazón','ShakiraVEVO','a.mp3','Corazón','Shakira'],['Corazón','Shakira - Topic','a.mp3','Corazón','Shakira'],['Creep','Radiohead','Creep.mp3','Creep','Radiohead'],
  ['','','Queen - Radio Ga Ga Official Video.mp3','Radio Ga Ga','Queen'],['','','Mi canción.mp3','Mi canción',''],
- ['Sneaky Snitch','Kevin MacLeod','Kevin MacLeod - Sneaky Snitch (Official Audio).mp3','Sneaky Snitch','Kevin MacLeod']
-].forEach(x=>{const r=E(tag(x[0],x[1]),x[2],''),ok=r.titulo===x[3]&&r.cantante===x[4];if(!ok)mal++;console.log((ok?'  ✔ ':'  ✘ ')+x[2]+' → '+r.titulo+' | '+r.cantante)});
-console.log(mal?'FALLAN '+mal:'TODO BIEN (15)');process.exit(mal?1:0);
+ ['Sneaky Snitch','Kevin MacLeod','Kevin MacLeod - Sneaky Snitch (Official Audio).mp3','Sneaky Snitch','Kevin MacLeod'],
+ ['Beat It - Michael Jackson (Lyrics)','Canal Music','Beat It - Michael Jackson Lyrics.mp3','Beat It','Michael Jackson'],
+ ['Por la raja de tu falda - Estopa (letra)','Canal Letras','Por la raja de tu falda - Estopa letra.mp3','Por la raja de tu falda','Estopa'],
+ ['La Unión - Lobo-Hombre en París - Letra','Otro canal','La Unión - Lobo-Hombre en París - Letra.mp3','Lobo-Hombre en París','La Unión'],
+ ['Michael Jackson - Thriller (Lyrics)','Canal Music','Michael Jackson - Thriller Lyrics.mp3','Thriller','Michael Jackson'],
+ ['','','Estopa - Vino Tinto.mp3','Vino Tinto','Estopa']
+].forEach(x=>{const r=E(tag(x[0],x[1]),x[2],'',['Michael Jackson - Thriller Lyrics.mp3','Estopa - Vino Tinto.mp3','Beat It - Michael Jackson Lyrics.mp3','Por la raja de tu falda - Estopa letra.mp3']),ok=r.titulo===x[3]&&r.cantante===x[4];if(!ok)mal++;console.log((ok?'  ✔ ':'  ✘ ')+x[2]+' → '+r.titulo+' | '+r.cantante)});
+console.log(mal?'FALLAN '+mal:'TODO BIEN (20)');process.exit(mal?1:0);
