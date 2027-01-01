@@ -255,6 +255,8 @@ public class Hub {
         }
         String f = clean(path);
         byte[] body = null;
+        /* el código de la carpeta de canciones, si la app lo trae puesto, solo lo lee la propia tele: nunca otro aparato de la wifi */
+        if (f != null && f.endsWith("enlace.txt") && !s.getInetAddress().isLoopbackAddress()) f = null;
         if (f != null) try { body = all(src.open(f)); } catch (IOException e) { /* no existe */ }
         if (body == null) { reply(out, m, 404, tx, no); return true; }
         if (f.endsWith(".html")) {

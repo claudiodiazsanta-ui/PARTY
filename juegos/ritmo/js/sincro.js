@@ -26,6 +26,8 @@ window.Sincro=function(op){
  const S={txt:'',
   get puesto(){return !!lee(nget('rt_vps'))},
   pon(c){if(!c){sdel('rt_vps');sdel('rt_vps_mal');S.di('');return true}if(!lee(c))return false;sset('rt_vps',String(c).replace(/\s/g,''));sdel('rt_vps_mal');S.ya();return true},
+  /* una app preparada en privado puede traer el código puesto (enlace.txt, que no está en el repositorio): se enlaza sola, una vez por código */
+  async auto(){try{const r=await fetch('enlace.txt',{cache:'no-store'});if(!r.ok)return;const c=(await r.text()).trim();if(!lee(c)||nget('rt_enlace')===c)return;sset('rt_enlace',c);S.pon(c)}catch(e){}},
   di(t){S.txt=t;op.di(t)},
   async ya(){
    clearTimeout(S.tm);

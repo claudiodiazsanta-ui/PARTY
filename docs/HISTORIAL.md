@@ -1,5 +1,10 @@
 # Historial
 
+## 2.3 (versionCode 15)
+- El cantante sale del título («Cantante - Título») y no del canal de donde se bajó la canción.
+- La pantalla Canciones enseña la dirección para abrirla desde el ordenador.
+- Una app preparada en privado puede traer el código de la carpeta puesto y se enlaza sola. Ese código solo lo lee la propia tele.
+
 ## 2.2 (versionCode 14)
 - Cinco canciones libres más, de varios géneros: nueve en total.
 - Lista alfabética con título, cantante y género, leídos del archivo.

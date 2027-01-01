@@ -7,7 +7,7 @@ import base64, hashlib, hmac, html, json, os, re, shutil, sys, threading, time, 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 E = os.environ
-VERSION = '1'  # la misma que en preparador.js
+VERSION = '2'  # la misma que en preparador.js
 CARPETA, PUERTO, CLAVE, DIRECCION, INDICE = os.path.realpath(E['CARPETA']), int(E.get('PUERTO', 7140)), E.get('CLAVE', ''), E.get('DIRECCION', ''), E['INDICE']
 if len(CLAVE) < 20:
     sys.exit('Falta la clave (20 letras o más)')

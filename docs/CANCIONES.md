@@ -20,6 +20,8 @@ La partida nunca depende de internet: la canción ya está en la tele. Lo que se
 
 **Piezas** (en `servidor-canciones/`): `carpeta.py` entrega las canciones, con peticiones firmadas y solo lectura; `preparador.js` las prepara con el mismo analizador del juego. Necesitan delante un servidor web con https. El código de enlace es una llave: no se publica.
 
+**Enlazar sin escribir nada:** `ENLACE=enlace.txt SALIDA=otra.apk` en `app-tele/compilar.sh` fabrica una app con el código puesto. Es privada: no se sube al repositorio. Al instalar después la pública encima, el enlace se conserva.
+
 ## Desde el móvil
 En la tele: Ritmo → **Canciones** → QR → elige los archivos → espera al ✅.
 

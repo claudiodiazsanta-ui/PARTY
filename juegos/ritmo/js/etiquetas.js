@@ -21,10 +21,18 @@ function lee(b){const o={};try{
 }catch(e){}return o}
 const limpio=(s,n)=>String(s||'').normalize('NFC').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,n).trim();
 /* quita los añadidos típicos de los vídeos: (Video Oficial), [Lyrics], (Audio)… */
-const poda=s=>s.replace(/\s*[([](?:[^)\]]*\b(?:official|oficial|lyrics?|letra|audio|video|v[ií]deo|visuali[sz]er|hd|4k|hq)\b[^)\]]*)[)\]]/gi,'').trim();
+const poda=s=>s.replace(/^\s*(.*?\S)\s+(?:official|oficial)\s+(?:(?:lyrics?|music|hd|4k)\s+)*(?:video|v[ií]deo|audio|visuali[sz]er)\s*$/i,'$1').replace(/\s*[([](?:[^)\]]*\b(?:official|oficial|lyrics?|letra|audio|video|v[ií]deo|visuali[sz]er|hd|4k|hq)\b[^)\]]*)[)\]]/gi,'').trim();
 function genero(s){s=lim(s).trim();const m=/^\(?(\d{1,3})\)?$/.exec(s),p=/^\(\d+\)(.+)$/.exec(s);if(m)return GEN[+m[1]]||'';if(p)s=p[1];s=s.split(/[;/,]/)[0].trim();const e=ES[s.toLowerCase()];return e!==undefined?e:s.charAt(0).toUpperCase()+s.slice(1)}
 /* b: bytes del archivo · archivo: su nombre · carpeta: el género que le ha puesto la familia, si lo hay */
 g.Etiquetas=function(b,archivo,carpeta){const o=lee(b);let n=poda(String(archivo).replace(/\.[^.]+$/,'').replace(/_/g,' ')).replace(/^\d{1,3}\s*[.)-]\s+/,''),c='';const i=n.search(/\s[-–—]\s/);if(i>0){c=n.slice(0,i);n=n.slice(i+3)}
- const ct=limpio(o.c||o.a,40);return{titulo:limpio(poda(o.t||''),40)||limpio(n,40)||'Canción',cantante:/^(unknown|desconocido|various|varios)/i.test(ct)?limpio(c,40):ct||limpio(c,40),tema:limpio(carpeta,24)||limpio(genero(o.g),24)||'De casa'}};
+ /* en lo bajado de internet el cantante de la etiqueta suele ser el canal. Si el título es «Cantante - Título», manda él */
+ let t=poda(o.t||''),ct=limpio(o.c||o.a,40);if(/^(unknown|desconocido|various|varios)/i.test(ct))ct='';
+ const ig=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9ñ]/g,''),k=t.search(/\s[-–—]\s/);
+ if(k>0){const a=t.slice(0,k).trim(),z=t.slice(k+3).trim(),f=ig(archivo),version=/^(?:\d{4}\s+)?(?:remaster|live|en vivo|en directo|remix|radio edit|acoustic|ac[uú]stic|instrumental|karaoke|versi[oó]n|parte?\b|extended|mono|stereo|single|demo|bonus)/i.test(z);
+  if(ct&&ig(ct)===ig(z)){t=a}
+  else if(ct&&ig(ct)===ig(a))t=z;
+  else if(!version&&(!ct||(f.indexOf(ig(a))===0&&f.indexOf(ig(ct))<0)||ig(ct).indexOf(ig(a))===0||/official|oficial|vevo|topic|lyrics?|letras?|music\b|records|channel|canal|\btv\b|karaoke/i.test(ct))){t=z;ct=limpio(a,40)}}
+ ct=ct.replace(/\s*(?:-\s*topic|vevo|official|oficial)$/i,'').trim();
+ return{titulo:limpio(t,40)||limpio(n,40)||'Canción',cantante:ct||limpio(c,40),tema:limpio(carpeta,24)||limpio(genero(o.g),24)||'De casa'}};
 if(typeof module==='object')module.exports=g.Etiquetas;
 })(typeof window==='object'?window:globalThis);

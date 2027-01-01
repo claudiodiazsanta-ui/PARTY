@@ -4,7 +4,7 @@
    Usa el mismo analizador que el juego. Entorno: CARPETA, INDICE (lo escribe carpeta.py), LISTAS, MOTOR (carpeta con analizar.js, mapa.js y etiquetas.js) */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process');
 const {CARPETA,INDICE,LISTAS,MOTOR}=process.env,{analizar}=require(path.join(MOTOR,'analizar.js')),{montar,cuadra}=require(path.join(MOTOR,'mapa.js')),Etiquetas=require(path.join(MOTOR,'etiquetas.js'));
-const VERSION='1';              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
+const VERSION='2';              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
 const MONO=globalThis.Analizar.mono,sleep=ms=>new Promise(r=>setTimeout(r,ms)),clave=(n,h)=>crypto.createHash('sha256').update(VERSION+'\n'+h+'\n'+n).digest('hex').slice(0,40);
 class Mala extends Error{}
 const ff=(a,max)=>new Promise((ok,no)=>{const p=spawn('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe',...a],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),600000),L=[];let n=0;p.stdout.on('data',b=>{n+=b.length;if(n>max)p.kill('SIGKILL');else L.push(b)});p.on('error',e=>{clearTimeout(t);no(e)});p.on('close',(c,s)=>{clearTimeout(t);n>max?no(new Mala('Es muy larga: como mucho 10 minutos')):c?no(new Mala('El archivo está estropeado o no lleva sonido')):ok(Buffer.concat(L))})});
