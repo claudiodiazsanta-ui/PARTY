@@ -1,5 +1,19 @@
 # Historial
 
+## 2.9.1 (versionCode 22)
+Después de la primera prueba del karaoke en familia. Solo cambia el Karaoke.
+- **Cualquier navegador**: el código ya no se borra de la barra, así que el enlace se puede copiar de Chrome a Safari. En el iPhone sale un botón «Abrir en Safari» y, si el micrófono falla, se explica cómo darle permiso en ese navegador.
+- **El micrófono no se pierde**: si el sistema lo corta se vuelve a abrir solo; con el permiso ya dado se enciende al entrar; si va pero no llega sonido, se prueba de otra manera. La tele marca «sin micro» a quien no le llega nada.
+- **La conexión**: latido cada 2,5 segundos entre móvil, servidor y tele. Antes, tras un parpadeo de la wifi, la tele podía tardar 45 segundos en enterarse. Por la wifi cada envío repite el anterior y, si no hay camino, se guardan hasta 5 segundos de notas.
+- **El oído**: el listón se calculaba como si todo lo que suena donde no hay letra fuera la tele, y quien cantaba ahí lo subía tanto que luego no se le oía. Con canciones de verdad y la tele a volumen normal, Torero pasa de captar el 20 % de las notas al 85 %.
+- **Grave es grave**: cada persona canta en su registro, pero dentro de la frase lo agudo y lo grave cuentan (en Fácil, no). Las notas de la canción cuya octava no está clara (coros a dos alturas) valen en las dos.
+- **Pentagrama**: cada palabra va debajo de su nota y la voz se dibuja a su altura real. Donde se canta sin letra publicada salen las notas con ♪. En los solos pone «Solo música» y la cuenta atrás.
+- Canciones recortadas (Like A Prayer): se quitan las frases que no suenan.
+
+Aprendido:
+- «Corregir» saltos de octava sobre la marcha estropeaba más de lo que arreglaba: 9 % de errores con corrección, 1 % sin ella.
+- Hay que medir el pitido, no el rato entre pitidos: un móvil callado llegó a sacar 1286 puntos en las pruebas.
+
 ## 2.9 (versionCode 21)
 Juego nuevo: **Karaoke en Familia**. Party, Ritmo y Bingo no cambian por dentro y conservan sus partidas.
 - Se canta con las canciones de Ritmo y el móvil de micrófono. Ver [QUE-HAY.md](QUE-HAY.md).
