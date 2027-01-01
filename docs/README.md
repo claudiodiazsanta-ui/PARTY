@@ -10,6 +10,7 @@
 | [HISTORIAL.md](HISTORIAL.md) | Versiones, fallos encontrados y lo aprendido |
 | [IDEAS.md](IDEAS.md) | Lo que queda por hacer |
 | [PROMPT-BINGO.md](PROMPT-BINGO.md) | Encargo del tercer juego, el bingo |
+| [../servidor-party/NOTA.md](../servidor-party/NOTA.md) | Servidor antiguo del Party, guardado solo como referencia |
 
 Capturas en `capturas/`.
 

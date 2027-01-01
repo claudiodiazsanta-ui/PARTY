@@ -1,0 +1,13 @@
+JUEGOS DE LA FAMILIA (Party v25)
+
+1. SERVIDOR: copia esta carpeta al VPS y ejecuta:  sudo bash instalar.sh
+   (o dale PROMPT-CLAUDE-CODE.md a Claude Code y que lo haga él)
+2. MÓVILES: abre la dirección que te da el instalador.
+3. TELE: instala web/tv.apk en la Xiaomi Box (no en la Samsung) y escribe esa misma dirección.
+
+DIBUJAR: en la tele, Menú → Dibujar con la tablet o el móvil, y escanear el QR.
+FOTOS: Caras y fotos de los jugadores → el nombre → Poner foto con el móvil.
+
+Otros juegos: crea /opt/juegos-familia/juegos/NOMBRE/ y pon dentro su index.html. Sale solo en el menú.
+Actualizar: vuelve a ejecutar instalar.sh. Las partidas guardadas no se borran.
+clave.jks (codigo-app-tele): guárdala; hace falta para publicar versiones nuevas de la app encima de esta.

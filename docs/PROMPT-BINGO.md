@@ -4,7 +4,8 @@ Quiero añadir un tercer juego, **Bingo en Familia**, a mi app de Android TV. Ya
 
 ## Antes de empezar
 1. El repositorio es `claudiodiazsanta-ui/PARTY`. Lee `CLAUDE.md` y `docs/README.md`, y de ahí `HACER-UN-JUEGO-NUEVO.md` y `COMO-FUNCIONA.md`.
-2. Te adjunto `base-juegos-familia.zip`. Descomprímelo **fuera del repositorio**. Solo lo necesitas por `clave.jks` y su contraseña (está en su `compilar.sh`), para firmar la app. **No subas nunca ninguna de las dos a GitHub ni las muestres.** El resto del zip es antiguo: el código bueno es el del repositorio.
+2. **Todo el código actual está en la rama `main` del repositorio.** Parte siempre de ahí: no uses copias ni zips antiguos.
+   Te adjunto `clave-de-la-app.zip`, que solo lleva `clave.jks` y `contrasena.txt`, para firmar la app. Descomprímelo **fuera del repositorio**. No los subas nunca a GitHub ni los muestres. Se usan así: `CLAVE=… CLAVE_PASS=… bash app-tele/compilar.sh`.
 3. Enséñame un plan corto y pregúntame solo lo imprescindible. Después trabaja por fases y enséñame capturas.
 
 Hablo español y no soy técnico. Dame pasos exactos y sin jerga.
@@ -15,6 +16,9 @@ Hablo español y no soy técnico. Dame pasos exactos y sin jerga.
 - Lo compartido (`comun/`, `Hub.java`, `Main.java`, `index.html`) solo se amplía. Si lo tocas, prueba los tres juegos.
 - El menú pasa a tener tres juegos: comprueba que se ve y se maneja bien con el mando.
 - Reutiliza lo que ya hay: conexión con los móviles, QR, mando, letras, fotos de los jugadores, pausa y guardado.
+
+- Antes de empezar, apunta qué archivos hay. Al terminar, comprueba que **no falta ninguno**.
+- El servidor de las canciones del Ritmo no se toca: el bingo no lo necesita.
 
 ## Prioridades
 1. Que **todo funcione**: botones, mando, sin pantallas clavadas, móviles y tele de acuerdo.
