@@ -1,4 +1,5 @@
 [
  {"id":"party","nombre":"Party Familiar","icono":"🎲","descripcion":"Tablero, preguntas, dibujo y mímica por equipos","jugadores":"4 o más","carpeta":"juegos/party/","color":"#ff7a3d","color2":"#b3217a","guardado":"pf3_host"},
- {"id":"ritmo","nombre":"Ritmo en Familia","icono":"🎵","descripcion":"Toca con los dedos al ritmo de la música","jugadores":"1 a 8","carpeta":"juegos/ritmo/","color":"#19d3ff","color2":"#5a2bff","guardado":"rt_ultima"}
+ {"id":"ritmo","nombre":"Ritmo en Familia","icono":"🎵","descripcion":"Toca con los dedos al ritmo de la música","jugadores":"1 a 8","carpeta":"juegos/ritmo/","color":"#19d3ff","color2":"#5a2bff","guardado":"rt_ultima"},
+ {"id":"bingo","nombre":"Bingo en Familia","icono":"🎱","descripcion":"El bombo en la tele, con vuestros cartones o en el móvil","jugadores":"2 o más","carpeta":"juegos/bingo/","color":"#ffb02e","color2":"#b3122f","guardado":"bg_partida"}
 ]

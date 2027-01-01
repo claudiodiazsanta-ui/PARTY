@@ -3,7 +3,7 @@
 ## Receta
 1. Crea `juegos/<nombre>/index.html` (la tele) y, si hace falta, `mando.html` (el móvil).
 2. Añade una entrada en `juegos.json`. El menú lo muestra solo.
-3. Guarda las partidas con un prefijo propio en `localStorage`.
+3. Guarda las partidas con un prefijo propio en `localStorage`, y añádelo a `put()` en `Main.java`: si no, la tele no lo guarda al cerrarse.
 4. Carga `comun/red.js`, `comun/tvnav.js` y `comun/qr.js` desde la tele; `comun/seguir.js` desde el móvil.
 5. Añade una prueba en `pruebas/` copiando la estructura de `t_modos.js`.
 6. Sube `versionCode`, fabrica `tv.apk` y pide permiso antes de publicar en `main`.
@@ -24,6 +24,11 @@
 | `preparador.js` | Trabajador que deja canciones listas en el servidor | Karaoke |
 | `escenarios.js` | 13 fondos animados | Fondos, karaoke, podios |
 | `pista.js` | Personajes con foto, público, chispas | Podios, avatares |
+| `bingo/js/bombo.js` | Objetos 3D con WebGL propio, calidad automática y plan B sin 3D | Dados, ruletas, cofres |
+| `bingo/js/sonido.js` | Efectos y música hechos por código, y frases grabadas que se encadenan | Cualquier juego |
+| `herramientas/voz-bingo.py` | Graba frases en español con voces libres | Cualquier juego que hable |
+| `bingo/js/leer.js` | Endereza una foto con 4 esquinas y lee números sin internet | Sumar puntos, leer fichas |
+| `bingo/js/reglas.js` | Azar sin favoritos y repartir dinero sin perder céntimos | Sorteos, apuestas de broma |
 | Listos, semáforo, pausa, «falta alguien» (`tele.js`) | El ciclo completo de una partida | Copiar como base |
 
 `escenarios.js` y el reloj viven hoy dentro de `juegos/ritmo/`. Cuando los use un segundo juego, conviene pasarlos a `comun/`.

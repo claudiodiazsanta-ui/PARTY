@@ -6,7 +6,7 @@ if(/(sala|cara|pizarra)=/.test(location.hash))location.replace('juegos/party/'+l
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#060720;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
 body{background:radial-gradient(60vmax 50vmax at 15% 10%,#2b43ff66,transparent),radial-gradient(60vmax 50vmax at 90% 85%,#b32bd155,transparent),#060720;min-height:100vh;padding:5vh 4vw;display:flex;flex-direction:column}
-h1{margin:0;font-size:7.4vmin;font-weight:900;letter-spacing:-.02em}.cu{display:grid;grid-template-columns:1fr 22vw;grid-gap:3vw;flex:1;align-items:center}.js{display:grid;grid-template-columns:repeat(auto-fit,minmax(24vw,1fr));grid-gap:2.2vw}
+h1{margin:0;font-size:7.4vmin;font-weight:900;letter-spacing:-.02em}.cu{display:grid;grid-template-columns:1fr 22vw;grid-gap:3vw;flex:1;align-items:center}.js{display:grid;grid-template-columns:repeat(auto-fit,minmax(19vw,1fr));grid-gap:2.2vw}
 .j{border:0;text-align:left;color:#fff;border-radius:3.4vmin;padding:2.6vmin;font-family:inherit;cursor:pointer;background:linear-gradient(145deg,var(--a),var(--b));display:flex;flex-direction:column;box-shadow:0 2vmin 5vmin #0007}
 .j .im{height:25vmin;border-radius:2.4vmin;background:#0a0a2e66;display:flex;align-items:center;justify-content:center;font-size:15vmin;overflow:hidden;position:relative}.j .im b{animation:sal 1s infinite ease-in-out alternate}.j .im i{position:absolute;font-style:normal;font-size:5vmin;animation:cae 2.4s infinite linear;opacity:.85}
 @keyframes sal{from{transform:translateY(5%) rotate(-9deg) scale(.95)}to{transform:translateY(-7%) rotate(9deg) scale(1.06)}}@keyframes cae{from{transform:translateY(-22vmin)}to{transform:translateY(26vmin)}}
@@ -30,11 +30,11 @@ h1{margin:0;font-size:7.4vmin;font-weight:900;letter-spacing:-.02em}.cu{display:
    }catch(x){}setTimeout(mira,1200)};mira();return}
  let J=[];try{J=APP?JSON.parse(APP.juegos()):await(await fetch('juegos.json',{cache:'no-store'})).json()}catch(e){}
  $('#js').innerHTML=J.map(j=>{const g=j.guardado&&nget(j.guardado);let fin=false;try{fin=!g||JSON.parse(g).fin}catch(e){fin=true}
-  return '<button class="j" data-j="'+esc(j.id)+'" style="--a:'+esc(j.color)+';--b:'+esc(j.color2)+'"><div class="im">'+[8,26,70,88].map((x,i)=>'<i style="left:'+x+'%;animation-delay:-'+i*.7+'s">'+(j.id==='ritmo'?['🎵','🎶','⭐','🎵'][i]:['❓','🎭','✏️','🏆'][i])+'</i>').join('')+'<b>'+esc(j.icono)+'</b></div><strong>'+esc(j.nombre)+'</strong><span>'+esc(j.descripcion)+'</span><em>👥 '+esc(j.jugadores)+' jugadores</em>'+(fin?'':'<em class="c">▶️ Continuar partida</em>')+'</button>'}).join('');
+  return '<button class="j" data-j="'+esc(j.id)+'" style="--a:'+esc(j.color)+';--b:'+esc(j.color2)+'"><div class="im">'+[8,26,70,88].map((x,i)=>'<i style="left:'+x+'%;animation-delay:-'+i*.7+'s">'+(j.id==='ritmo'?['🎵','🎶','⭐','🎵'][i]:j.id==='bingo'?['🎟️','⭐','🍀','🎉'][i]:['❓','🎭','✏️','🏆'][i])+'</i>').join('')+'<b>'+esc(j.icono)+'</b></div><strong>'+esc(j.nombre)+'</strong><span>'+esc(j.descripcion)+'</span><em>👥 '+esc(j.jugadores)+' jugadores</em>'+(fin?'':'<em class="c">▶️ Continuar partida</em>')+'</button>'}).join('');
  $('#js').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=J.find(x=>x.id===b.dataset.j);if(APP)APP.abrir(j.id);else location.href=j.carpeta};
  let d='';try{d=APP?APP.hub():HUB?location.origin+'/':''}catch(e){}
  $('#q').innerHTML=d?'<b>📱 Móviles aquí</b>'+qrSVG(d)+esc(d)+'<br>Un solo QR para todos los juegos':APP?'⚠️ La tele no está conectada a la wifi':'';
- $('#ver').textContent='Versión '+(APP&&APP.version?APP.version():'2.2')+' · Party v25 · Ritmo v1';
+ $('#ver').textContent='Versión '+(APP&&APP.version?APP.version():'2.3')+' · Party v25 · Ritmo v1 · Bingo v1';
  if(APP){$('#sa').innerHTML='<button data-x>Salir</button>';$('#sa').onclick=()=>APP.exit()}
 })();
 </script></body></html>

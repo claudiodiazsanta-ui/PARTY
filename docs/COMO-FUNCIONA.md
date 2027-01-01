@@ -39,3 +39,12 @@ Datos guardados en la tele: `rt_s_<modo>_<casilla>` (partidas), `rt_rec` (récor
 
 ## Cuidado con la tele vieja
 El navegador de Android TV puede ser antiguo. No usar `?.`, `??`, `gap` en flex ni `inset`.
+
+## El bingo por dentro
+- La tele manda. Publica el estado (`…/bingo/s`), la biblioteca de cartones (`car`), las caras (`fam`) y lo de cada persona (`p/<id>`). Los móviles solo piden cosas por `h`.
+- **Una bola se guarda antes de enseñarla.** `sac` son las sorteadas y `vis` cuántas se han visto. Si la app se cierra entre medias, al volver se repite la animación con la misma bola. Para revisar un cartón solo cuentan las vistas.
+- El reloj de la partida (`tic`) no depende del dibujo: un tirón o un fallo del 3D no para ni adelanta nada.
+- Las marcas viven en el móvil con un número de versión. Gana la más nueva: así se recuperan tras un corte o una recarga.
+- «Esta noche» se calcula siempre de la lista de partidas, no sumando y restando. Por eso deshacer nunca descuadra.
+- Datos: `bg_conf`, `bg_gente`, `bg_partida`, `bg_anterior`, `bg_cartones`, `bg_noche`, `bg_fam`, `bg_f_*`, `bg_sala`, `bg_cal`. De los otros juegos solo se leen las caras.
+- **Foto de un cartón**: se hace con el selector de archivos, porque sin https el navegador no deja usar la cámara en directo. El móvil endereza la cuadrícula, una red muy pequeña lee cada casilla y se cuadra con las reglas: 5 por fila, cada decena en su columna y de menor a mayor. La foto no sale del móvil.
