@@ -9,6 +9,7 @@
 | [PRUEBAS.md](PRUEBAS.md) | Qué se comprueba y qué falta por probar en aparatos reales |
 | [HISTORIAL.md](HISTORIAL.md) | Versiones, fallos encontrados y lo aprendido |
 | [IDEAS.md](IDEAS.md) | Lo que queda por hacer |
+| [PROMPT-BINGO.md](PROMPT-BINGO.md) | Encargo del tercer juego, el bingo |
 
 Capturas en `capturas/`.
 
