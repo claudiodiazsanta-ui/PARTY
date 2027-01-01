@@ -10,10 +10,16 @@ class Mala extends Error{}
 const ff=(a,max)=>new Promise((ok,no)=>{const p=spawn('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe',...a],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),600000),L=[];let n=0;p.stdout.on('data',b=>{n+=b.length;if(n>max)p.kill('SIGKILL');else L.push(b)});p.on('error',e=>{clearTimeout(t);no(e)});p.on('close',(c,s)=>{clearTimeout(t);n>max?no(new Mala('Es muy larga: como mucho 10 minutos')):c?no(new Mala('El archivo está estropeado o no lleva sonido')):ok(Buffer.concat(L))})});
 /* correcciones.json (opcional, junto al índice): {"archivo.mp3":{"titulo":"…","cantante":"…"}} */
 const arregla=n=>{try{const c=JSON.parse(fs.readFileSync(path.join(path.dirname(INDICE),'correcciones.json'),'utf8'));return c[n]||{}}catch(e){return{}}};
+const etiqueta=(n,real,todos)=>{const e=Etiquetas(new Uint8Array(fs.readFileSync(path.join(CARPETA,real))),path.basename(n),n.includes('/')?n.split('/')[0]:'',todos.map(x=>path.basename(x)));return Object.assign(e,arregla(n))};
+/* Al cambiar la carpeta se repasan los nombres de todas: una canción nueva puede aclarar quién canta otra. La corregida estrena número, y así la tele la cambia sola */
+const REV=()=>path.join(LISTAS,'revisiones.json'),leeRev=()=>{try{return JSON.parse(fs.readFileSync(REV(),'utf8'))}catch(e){return{}}};
+function repasa(x){const R=leeRev(),todos=Object.keys(x);let c=0;for(const n in x){const id=clave(n,x[n][1]),a=path.join(LISTAS,R[id]||id);try{const j=JSON.parse(fs.readFileSync(a+'.json','utf8')),e=etiqueta(n,x[n][2],todos);if(['titulo','cantante','tema'].every(k=>j[k]===e[k]))continue;
+  const d=crypto.createHash('sha256').update(id+JSON.stringify(e)).digest('hex').slice(0,40),b=path.join(LISTAS,d);if(a!==b)fs.copyFileSync(a+'.mp3',b+'.mp3');fs.writeFileSync(b+'.json.tmp',JSON.stringify(Object.assign(j,e)));fs.renameSync(b+'.json.tmp',b+'.json');R[id]=d;c++;console.log('✏️ '+n+' → '+e.titulo+' · '+e.cantante)}catch(e){}}
+ if(c){fs.writeFileSync(REV()+'.tmp',JSON.stringify(R));fs.renameSync(REV()+'.tmp',REV())}}
 async function prepara(n,real,id,todos,h){
  const f='file:'+path.join(CARPETA,real),tmp=path.join(LISTAS,id+'.tmp.mp3'),fin=path.join(LISTAS,id);
  try{
-  const et=Etiquetas(new Uint8Array(fs.readFileSync(path.join(CARPETA,real))),path.basename(n),n.includes('/')?n.split('/')[0]:'',todos.map(x=>path.basename(x)));Object.assign(et,arregla(n));
+  const et=etiqueta(n,real,todos);
   /* si solo ha cambiado cómo se leen los nombres, no hace falta analizar otra vez */
   for(const v of ANTES){const a=path.join(LISTAS,clave(n,h,v));if(fs.existsSync(a+'.json')&&fs.existsSync(a+'.mp3')){const j=Object.assign(JSON.parse(fs.readFileSync(a+'.json','utf8')),et);fs.copyFileSync(a+'.mp3',fin+'.mp3');fs.writeFileSync(fin+'.json.tmp',JSON.stringify(j));fs.renameSync(fin+'.json.tmp',fin+'.json');return j}};
   await ff(['-y','-i',f,'-map','0:a:0','-t','601','-map_metadata','-1','-af','loudnorm=I=-15:TP=-1.5','-ar','44100','-ac','2','-c:a','libmp3lame','-b:a','160k',tmp],1e6);
@@ -26,12 +32,14 @@ async function prepara(n,real,id,todos,h){
  }finally{fs.rmSync(tmp,{force:true})}
 }
 (async()=>{fs.mkdirSync(LISTAS,{recursive:true});for(const f of fs.readdirSync(LISTAS))if(/\.tmp/.test(f))fs.rmSync(path.join(LISTAS,f));
- console.log('Trabajador de canciones en marcha');const intentos={};let limpia=0;
+ console.log('Trabajador de canciones en marcha');const intentos={};let limpia=0,firma='';
  for(;;){fs.writeFileSync(path.join(LISTAS,'latido'),'');let x={};try{x=JSON.parse(fs.readFileSync(INDICE,'utf8'))}catch(e){}
   const vivas=new Set();let hecho=false;
   for(const n in x){const[,h,real]=x[n],id=clave(n,h),p=path.join(LISTAS,id);vivas.add(id);if(hecho||fs.existsSync(p+'.json')||fs.existsSync(p+'.mal')||(intentos[id]||0)>Date.now())continue;
    const t=Date.now();try{const j=await prepara(n,real,id,Object.keys(x),h);console.log('✅ '+j.titulo+' · '+((Date.now()-t)/1000).toFixed(1)+' s · fácil '+j.n.f.length+', medio '+j.n.m.length+', difícil '+j.n.d.length+', experto '+j.n.x.length)}
    catch(e){if(e instanceof Mala){fs.writeFileSync(p+'.mal',e.message);console.log('❌ '+n+': '+e.message)}else{intentos[id]=Date.now()+300000;console.log('⚠️ '+n+': '+(e.code||e.message)+'. Lo intento otra vez en 5 minutos')}}hecho=true}   /* de una en una, y se vuelve a mirar la carpeta */
+  if(!hecho){let m=0;try{m=fs.statSync(path.join(path.dirname(INDICE),'correcciones.json')).mtimeMs}catch(e){}const f=m+JSON.stringify(Object.keys(x).sort().map(n=>[n,x[n][1]]));if(f!==firma){firma=f;repasa(x)}}
+  const R=leeRev();for(const k in R)if(vivas.has(k))vivas.add(R[k]);vivas.add('revisiones');vivas.add('latido');
   if(Date.now()-limpia>3600000&&Object.keys(x).length){limpia=Date.now();for(const f of fs.readdirSync(LISTAS)){const p=path.join(LISTAS,f);if(!vivas.has(f.split('.')[0])&&Date.now()-fs.statSync(p).mtimeMs>30*864e5)fs.rmSync(p)}}   /* copias preparadas de canciones quitadas hace más de un mes */
   await sleep(hecho?200:3000)}
 })();

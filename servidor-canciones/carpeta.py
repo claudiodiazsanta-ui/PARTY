@@ -82,6 +82,13 @@ def estado(k, v):
     """Cómo va esa canción: preparada por preparador.js, en espera o imposible."""
     n = base64.urlsafe_b64decode(k + '=' * (-len(k) % 4)).decode()
     i = hashlib.sha256(('%s\n%s\n%s' % (VERSION, v[1], n)).encode()).hexdigest()[:40]
+    try:
+        with open(os.path.join(LISTAS, 'revisiones.json'), encoding='utf-8') as f:
+            j = json.load(f).get(i, '')
+        if re.fullmatch('[0-9a-f]{40}', j) and os.path.exists(os.path.join(LISTAS, j + '.json')):
+            i = j
+    except (OSError, ValueError):
+        pass
     p, r = os.path.join(LISTAS, i), {'k': k, 'n': n, 'id': i, 'h': v[1]}
     if os.path.exists(p + '.json'):
         return dict(r, e='lista')
