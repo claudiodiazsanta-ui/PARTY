@@ -8,7 +8,10 @@ import numpy as np
 SR, H, T = 44100, 1024, 256
 
 def separa(f, modelo, nfft=6144):
+    import os
+    os.environ['ORT_DISABLE_TELEMETRY'] = '1'
     import onnxruntime as ort
+    ort.disable_telemetry_events()                       # nada de estadísticas de uso
     o = ort.SessionOptions()
     o.intra_op_num_threads = o.inter_op_num_threads = 1
     o.enable_cpu_mem_arena = False                       # gasta mucha menos memoria
