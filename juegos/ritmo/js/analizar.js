@@ -8,8 +8,49 @@ function fft(n){
   im.fill(0);
   for(let z=2;z<=n;z*=2){const h=z/2,st=n/z;for(let i=0;i<n;i+=z)for(let j=0,k=0;j<h;j++,k+=st){const a=i+j,d=a+h,x=re[d]*c[k]+im[d]*s[k],y=im[d]*c[k]-re[d]*s[k];re[d]=re[a]-x;im[d]=im[a]-y;re[a]+=x;im[a]+=y}}};
 }
+/* Compás: sigue el pulso aunque la canción cambie de velocidad y encuentra el «1» de cada compás */
+const PAR={al:1.58,p:.19,cen:140,anc:.9,cam:264,wg:.24,wa:2.6,ve:8.7,z:7.6};
+function compas(env,gr,act,F,HZ,q){
+ q=Object.assign({},PAR,q);
+ {/* a 50 por segundo basta: luego cada pulso se ajusta al golpe exacto */const h=a=>{const o=new Float32Array(F>>1);for(let i=0;i<o.length;i++)o[i]=Math.max(a[2*i],a[2*i+1]);return o};env=h(env);gr=h(gr);F=F>>1;HZ/=2}
+ const nor=(a,w)=>{/* cada zona se mide con su propio volumen: una entrada suave cuenta igual que un estribillo */const M=Math.round(w*HZ),c=new Float64Array(F+1),d=new Float64Array(F+1);for(let f=0;f<F;f++){c[f+1]=c[f]+a[f];d[f+1]=d[f]+a[f]*a[f]}const o=new Float32Array(F);let gl=Math.sqrt(d[F]/F)||1;for(let f=0;f<F;f++){const x=Math.max(0,f-M),y=Math.min(F,f+M+1),n=y-x,m=(c[y]-c[x])/n,s=Math.sqrt(Math.max(0,(d[y]-d[x])/n-m*m));o[f]=Math.max(-1,Math.min(3.5,(a[f]-m)/(s+.12*gl)))}return o};
+ const A=nor(env,4),G=nor(gr,4),N=new Float32Array(F);for(let f=1;f<F-1;f++){const k=i=>A[i]+q.wg*G[i];N[f]=Math.max(k(f),.75*k(f-1),.75*k(f+1))/(1+q.wg)}
+ /* cuánto se repite el ritmo con cada separación, en ventanas de 8 s */
+ const T0=Math.round(60/215*HZ),T1=Math.round(60/48*HZ),nT=T1-T0+1,PASO=Math.round(HZ),nV=Math.ceil(F/PASO),VT=Math.round(q.ve*HZ/2),tg=new Float32Array(nV*nT);
+ const ML=Math.min(F,T1*4+2);
+ for(let v=0;v<nV;v++){const c=v*PASO,a=Math.max(0,Math.min(F-2*VT,c-VT)),b=Math.min(F,Math.max(2*VT,c+VT)),ac=new Float32Array(ML);let e=1e-6;for(let f=a;f<b;f++)e+=N[f]*N[f];for(let l=T0;l<ML;l++){let s=0;for(let f=a;f+l<b;f+=1)s+=N[f]*N[f+l];ac[l]=s/e*(b-a)/Math.max((b-a)*.4,b-a-l)}
+  const pk=(l,w)=>{let m=-1;l=Math.round(l);for(let i=l-w;i<=l+w;i++)if(i<ML&&ac[i]>m)m=ac[i];return m};
+  let mx=-1e9,mn=1e9;for(let t=0;t<nT;t++){const l=T0+t,s=ac[l]+.6*pk(2*l,1)+.3*pk(3*l,2)*.5+.6*pk(4*l,2);tg[v*nT+t]=s;if(s>mx)mx=s;if(s<mn)mn=s}
+  for(let t=0;t<nT;t++){const l=T0+t;tg[v*nT+t]=(tg[v*nT+t]-mn)/(mx-mn+1e-6)-q.anc*Math.pow(Math.log2(60*HZ/l/q.cen),2)}}
+ /* camino de pulsos: cada uno elige su separación; cambiarla de golpe cuesta */
+ const V=new Float32Array(F*nT),B=new Int16Array(F*nT).fill(-1),pot=new Float32Array(nT),ref=.5*HZ;for(let t=0;t<nT;t++)pot[t]=q.wa*Math.pow((T0+t)/ref,q.p);
+ const cu=[];for(let t=0;t<nT;t++){const l=[];for(let u=Math.max(0,t-5);u<=Math.min(nT-1,t+5);u++){const r=Math.log((T0+u)/(T0+t));l.push([u,q.cam*r*r*(1)])}cu.push(l)}
+ const MV=new Float32Array(F),MI=new Int16Array(F);
+ for(let f=0;f<F;f++){const v=Math.min(nV-1,Math.round(f/PASO));let mb=-1e9,mi=0;for(let t=0;t<nT;t++){const l=T0+t,g=f-l;let b=0,bi=-1;if(g>=0){b=MV[g]-q.z;bi=MI[g];/* salto libre, caro */for(const[u,c]of cu[t]){const x=V[g*nT+u]-c;if(x>b){b=x;bi=u}}}
+   const val=b+pot[t]*N[f]+q.al*tg[v*nT+t]*l/ref;V[f*nT+t]=val;B[f*nT+t]=bi;if(val>mb){mb=val;mi=t}}MV[f]=mb;MI[f]=mi}
+ let bf=F-1;for(let f=Math.max(0,F-T1);f<F;f++)if(MV[f]>MV[bf])bf=f;const be=[];let t=MI[bf],f=bf;while(f>=0&&t>=0){be.unshift(f);const u=B[f*nT+t];f-=T0+t;t=u}
+ return{be:be.map(f=>2*f),N,tg}}
+/* deja un pulso parejo (ni al doble ni a la mitad por tramos) y busca el primer tiempo de cada compás de 4 (o de 3) */
+function pareja(b,fz,HZ){
+ if(b.length<12)return b;const sep=b=>{const d=b.slice(1).map((x,i)=>x-b[i]);return i=>{const v=d.slice(Math.max(0,i-5),i+6).sort((a,c)=>a-c);return v[v.length>>1]}};
+ /* quita uno de cada dos donde «rap» diga que va al doble; en cada tramo se queda con la mitad que más suena */
+ const quita=(b,rap)=>{const m=sep(b),o=[];let i=0;while(i<b.length){if(!rap(m(Math.min(i,b.length-2)))){o.push(b[i++]);continue}let z=i;while(z<b.length&&rap(m(Math.min(z,b.length-2))))z++;
+   if(z-i<6){while(i<z)o.push(b[i++]);continue}const n=z-i,V=[0,0],B=[];for(let k=0;k<n;k++){const e=fz(b[i+k]),p=k%2,x=V[p]+e,y=V[1-p]-7+e;B.push([V[p]>=V[1-p]-7,0]);V[p]=x>=y?x:y}/* fase con memoria: cambiarla cuesta. Al salir del tramo, la mitad buena enlaza sin tropiezo con el pulso que sigue */const un=.45*Math.min(40,(V[0]+V[1])/2),T=2*m(Math.max(i,z-8)),en=p=>{const u=b[i+n-1-((n-1-p)%2+2)%2],g=b[z];return z>=b.length?0:Math.abs(g-u-T)<.3*T||Math.abs(g-u-.8*T)<.2*T?un:0};sa=p=>{if(!i||n>150)return 0;const g=b[i+p]-b[i-1],T=2*m(Math.min(z-1,i+8));return Math.abs(g-T)<.3*T?un:0};let p=V[0]+en(0)+sa(0)>=V[1]+en(1)+sa(1)?0:1;const q=[];for(let k=n-1;k>=0;k--){if(k%2===p)q.unshift(b[i+k]);if(k%2===p&&!B[k][0]){p=1-p}}q.forEach((t,k)=>{const a=o[o.length-1];if(a===undefined||t-a>.3*HZ*.9)o.push(t)});i=z}return o};
+ b=quita(b,x=>x<.345*HZ);const d=b.slice(1).map((x,i)=>x-b[i]).sort((a,c)=>a-c),P=d[d.length>>1];b=quita(b,x=>x<.58*P);
+ const m=sep(b),o=[b[0]];for(let i=0;i<b.length-1;i++){if(b[i+1]-b[i]>.66*HZ&&m(i)/P>1.75&&m(i)/P<2.3)o.push(Math.round((b[i]+b[i+1])/2));o.push(b[i+1])}
+ return o}
+function unos(b,x,q){
+ q=Object.assign({wg:1,wc:.7,we:.3,ws:.5,cam:4},q);const n=b.length,K=64,S=x.S,F=x.F,mx=(a,f)=>{let m=0;for(let k=-4;k<=5;k++)if(f+k>=0&&f+k<F&&a[f+k]>m)m=a[f+k];return m};
+ const sp=[];for(let i=0;i<n;i++){const a=b[i]+2,z=Math.min(F,i+1<n?b[i+1]-2:b[i]+30),v=new Float32Array(K);for(let f=a;f<z;f+=2)for(let k=3;k<K;k++)v[k]+=S[f*K+k];let s=0;for(let k=3;k<K;k++){v[k]=Math.sqrt(v[k]);s+=v[k]*v[k]}s=Math.sqrt(s)||1;for(let k=0;k<K;k++)v[k]/=s;sp.push(v)}
+ const dis=(i,w)=>{const u=new Float32Array(K),v=new Float32Array(K);for(let j=1;j<=w;j++)for(let k=0;k<K;k++){if(i-j>=0)u[k]+=sp[i-j][k];if(i+j-1<n)v[k]+=sp[i+j-1][k]}let a=0,c=0,d=0;for(let k=0;k<K;k++){a+=u[k]*v[k];c+=u[k]*u[k];d+=v[k]*v[k]}return 1-a/(Math.sqrt(c*d)||1)};
+ const z=v=>{const o=[];for(let i=0;i<n;i++){const w=v.slice(Math.max(0,i-16),i+17),m=w.reduce((a,c)=>a+c,0)/w.length,s=Math.sqrt(w.reduce((a,c)=>a+(c-m)*(c-m),0)/w.length)||1;o.push(Math.max(-2,Math.min(2.5,(v[i]-m)/s)))}return o};
+ const G=z(b.map(f=>mx(x.gr,f))),E=z(b.map(f=>mx(x.env,f))),H=z(b.map(f=>mx(x.hi,f))),C=z(b.map((_,i)=>dis(i,2))),C1=z(b.map((_,i)=>dis(i,1)));
+ const D=b.map((_,i)=>q.wg*G[i]+q.wc*(C[i]+.5*C1[i])+q.we*E[i]-q.ws*H[i]);let mej=null;
+ for(const M of[4,3]){/* fase p en el pulso i: (i-p)%M. Cambiar de fase a mitad de canción cuesta */let V=new Float32Array(M),B=[];for(let i=0;i<n;i++){let bi=0;for(let p=1;p<M;p++)if(V[p]>V[bi])bi=p;const W=new Float32Array(M),r=[];for(let p=0;p<M;p++){const a=V[p],c=V[bi]-q.cam*2;r.push(a>=c?p:bi);let g=(i%M)===p?D[i]:0;if(M===4&&(i+2)%4===p)g+=.25*G[i];W[p]=Math.max(a,c)+g}V=W;B.push(r)}
+  let p=0;for(let k=1;k<M;k++)if(V[k]>V[p])p=k;const sc=V[p]/(n/M)*(M===3?q.t3||.72:1),u=[];for(let i=n-1;i>=0;i--){if(i%M===p)u.unshift(i);p=B[i][p]}if(!mej||sc>mej.sc)mej={sc,u,M}}
+ return mej}
 const pausa=()=>new Promise(r=>setTimeout(r,0));
-/* x: audio en un canal a 44100. Devuelve {golpes, beats, bpm, dur, regular} */
+/* x: audio en un canal a 44100. Devuelve {golpes, beats, unos (qué pulsos abren compás), M (pulsos por compás), bpm, dur, regular, act, en} */
 async function analizar(x,prog){
  const SR=22050,n=x.length>>1,y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=(x[2*i]+x[2*i+1])/2;
  const W=1024,H=220,HZ=SR/H,F=Math.max(0,Math.floor((n-W)/H)),tr=fft(W),win=Float32Array.from({length:W},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/W));
@@ -41,31 +82,20 @@ async function analizar(x,prog){
  O.forEach(o=>{const f=o.fr;o.f=Math.min(1,o.v/v9);let c=0,w=0;for(let k=-1;k<=2;k++){c+=cen[f+k]*env[f+k];w+=env[f+k]}o.p=w?c/w:.5;o.w=Math.min(1,2*Math.min(lo[f],hi[f])/(v9/NB*1.2));
   /* nota larga: la frecuencia que acaba de nacer, ¿cuánto aguanta? */
   const A=Math.min(F-1,f+5),B=Math.max(0,f-4);let bi=0,bm=0;for(let i=7;i<KB-3;i++){const d=S[A*KB+i]-S[B*KB+i];if(d>bm){bm=d;bi=i}}
-  let m0=0;for(let i=bi-1;i<=bi+1;i++)m0=Math.max(m0,S[A*KB+i]);let q=bi,k=A,bajo=0;
-  for(;k<F&&k<A+4*HZ;k++){let m=0,mi=q;for(let i=Math.max(4,q-2);i<=Math.min(KB-1,q+2);i++)if(S[k*KB+i]>m){m=S[k*KB+i];mi=i}q=Math.abs(mi-bi)>6?q:mi;const fondo=E[k]/KB;if(m<m0*.38||m<fondo*2.2){if(++bajo>6)break}else bajo=0}
-  o.s=Math.max(0,(k-bajo-f)/HZ)});
- /* compás */
- let bpm=100,bs=-1;const P=Math.min(F,Math.round(150*HZ)),med0=ac[F]/Math.max(1,F);
- for(let b=55;b<=190;b+=.5){const lag=60/b*HZ;let s=0;const cor=l=>{let r=0;const i0=Math.floor(l),fr=l-i0;for(let f=0;f+i0+1<P;f+=1)r+=(env[f]-med0)*((env[f+i0]*(1-fr)+env[f+i0+1]*fr)-med0);return r/(P-i0)};
-  s=cor(lag)+.5*cor(lag*2)+.25*cor(lag*4);s*=Math.exp(-.5*Math.pow(Math.log2(b/108)/.75,2));if(s>bs){bs=s;bpm=b}if(b%15===0)await pausa()}
- const per=60/bpm*HZ,sc=new Float32Array(F),from=new Int32Array(F).fill(-1),nv=env.map(v=>Math.min(1.5,v/p95));
- /* los graves (bombo, bajo) marcan el pulso más que el resto: se miran sin comprimir */
+  let m0=0;for(let i=bi-1;i<=bi+1;i++)m0=Math.max(m0,S[A*KB+i]);let q=bi,k=A,bajo=0,hs=0;
+  for(;k<F&&k<A+4*HZ;k++){let m=0,mi=q;for(let i=Math.max(4,q-2);i<=Math.min(KB-1,q+2);i++)if(S[k*KB+i]>m){m=S[k*KB+i];mi=i}q=Math.abs(mi-bi)>6?q:mi;const fondo=E[k]/KB;hs+=Math.min(20,m/(fondo+1e-6));if(m<m0*.38||m<fondo*2.2){if(++bajo>6)break}else bajo=0}
+  o.s=Math.max(0,(k-bajo-f)/HZ);o.h=hs/(k-A+1)});
+ /* compás: los graves (bombo, bajo) marcan el pulso más que el resto */
  const gr=new Float32Array(F);for(let f=3;f<F;f++){let d=0;for(let i=2;i<8;i++)d+=S[f*KB+i]-S[(f-3)*KB+i];gr[f]=Math.max(0,d)}
- const g9=Float32Array.from(gr).sort()[Math.floor(F*.985)]||1;for(let f=0;f<F;f++)nv[f]=nv[f]*.6+Math.min(1.3,gr[f]/g9);
- for(let f=0;f<F;f++){let b=0,bi=-1;for(let q=Math.round(f-1.6*per);q<=f-per*.6;q++){if(q<0)continue;const l=Math.log((f-q)/per),v=sc[q]-25*l*l;if(v>b){b=v;bi=q}}sc[f]=nv[f]+b;from[f]=bi}
- let e=F-1;for(let f=Math.max(0,F-Math.round(per*1.2));f<F;f++)if(sc[f]>sc[e])e=f;
- const beats=[];for(let f=e;f>=0;f=from[f])beats.unshift((f*H+W/2)/SR);
- /* ¿el pulso está corrido media nota o un cuarto? El bombo y el bajo suelen decir dónde cae */
- if(beats.length>8){const pv=t=>{let m=0;const c=Math.round((t*SR-W/2)/H);for(let k=-3;k<=3;k++)if(c+k>=0&&c+k<F)m=Math.max(m,nv[c+k]);return m};
-  const sh=u=>beats.map((t,i)=>{const L=i+1<beats.length?beats[i+1]-t:t-beats[i-1];return t+u*L});
-  const pt=[0,.25,.5,.75].map(u=>sh(u).reduce((q,t)=>q+pv(t),0)),mj=pt.indexOf(Math.max(...pt));
-  if(mj&&pt[mj]>pt[0]*1.12){const v=sh(mj/4);for(let i=0;i<v.length;i++)beats[i]=v[i];if(beats[beats.length-1]>x.length/44100)beats.pop()}}
- /* ajusta cada pulso al golpe real más cercano */
- let j=0,aj=0;for(let i=0;i<beats.length;i++){while(j<O.length-1&&Math.abs(O[j+1].t-beats[i])<=Math.abs(O[j].t-beats[i]))j++;if(O.length&&Math.abs(O[j].t-beats[i])<.075){beats[i]=O[j].t;aj++}}
+ const g9=Float32Array.from(gr).sort()[Math.floor(F*.985)]||1;let be=F>HZ*6?compas(env,gr,null,F,HZ).be:[];await pausa();be=pareja(be,f=>{let m=0,e=0;for(let k=-3;k<=3;k++){m=Math.max(m,(gr[f+k]||0)/g9);e=Math.max(e,(env[f+k]||0)/p95)}return Math.min(1.5,m)+.4*Math.min(1.5,e)},HZ);
+ const S6=new Float32Array(F*64);for(let f=0;f<F;f++)for(let k=0;k<64;k++)S6[f*64+k]=S[f*KB+k];const un=be.length>12?unos(be,{S:S6,F,env,hi,gr}):{u:[],M:4};
+ /* cada pulso se ajusta al golpe real que tiene al lado, si lo hay */
+ const beats=be.map(f=>(f*H+W/2)/SR);let j=0,aj=0;for(let i=0;i<beats.length;i++){while(j<O.length-1&&Math.abs(O[j+1].t-beats[i])<=Math.abs(O[j].t-beats[i]))j++;if(O.length&&Math.abs(O[j].t-beats[i])<.06){beats[i]=O[j].t;aj++}}
+ const di=beats.slice(1).map((t,i)=>t-beats[i]).sort((a,b)=>a-b),bpm=di.length?Math.round(600/di[di.length>>1])/10:100;
  /* dónde hay música y dónde silencio, cada cuarto de segundo */
  const A4=Math.max(1,Math.round(HZ/4)),act=[];for(let f=0;f<F;f+=A4){let s=0,c=0;for(let k=f;k<Math.min(F,f+A4);k++){s+=E[k];c++}act.push(s/c)}const a9=act.slice().sort((a,b)=>a-b)[Math.floor(act.length*.9)]||1;
  prog&&prog(1);
- return{act:act.map(v=>v>a9*.1?1:0),golpes:O.map(o=>({t:o.t,f:o.f,p:o.p,s:o.s,w:o.w})),beats,bpm:beats.length>3?Math.round(600*(beats.length-1)/(beats[beats.length-1]-beats[0]))/10:bpm,dur:x.length/44100,regular:beats.length?aj/beats.length:0};
+ return{act:act.map(v=>v>a9*.05?1:0),en:act.map(v=>v/a9),unos:un.u,M:un.M,golpes:O.map(o=>({t:o.t,f:o.f,p:o.p,s:o.s,w:o.w,h:o.h})),beats,bpm,dur:x.length/44100,regular:beats.length?aj/beats.length:0};
 }
 /* mezcla a un canal. Si los dos lados se anulan entre sí (pasa en algunos karaokes), usa solo uno */
 analizar.mono=au=>{const n=au.length,k=au.numberOfChannels,x=new Float32Array(n);let a=0,b=0;const C=[];for(let c=0;c<k;c++)C.push(au.getChannelData(c));for(let c=0;c<k;c++){const y=C[c];for(let i=0;i<n;i++)x[i]+=y[i]/k}

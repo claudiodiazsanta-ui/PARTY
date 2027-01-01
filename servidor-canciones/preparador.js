@@ -3,8 +3,8 @@
    título, cantante, género y mapa de notas de los cuatro niveles). La tele solo descarga el resultado.
    Usa el mismo analizador que el juego. Entorno: CARPETA, INDICE (lo escribe carpeta.py), LISTAS, MOTOR (carpeta con analizar.js, mapa.js y etiquetas.js) */
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process');
-const {CARPETA,INDICE,LISTAS,MOTOR}=process.env,{analizar}=require(path.join(MOTOR,'analizar.js')),{montar,cuadra}=require(path.join(MOTOR,'mapa.js')),Etiquetas=require(path.join(MOTOR,'etiquetas.js'));
-const VERSION='4',ANTES=['3'];              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
+const {CARPETA,INDICE,LISTAS,MOTOR}=process.env,{analizar}=require(path.join(MOTOR,'analizar.js')),{montar,cuadra,solo}=require(path.join(MOTOR,'mapa.js')),Etiquetas=require(path.join(MOTOR,'etiquetas.js'));
+const VERSION='5',ANTES=[];              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
 const MONO=globalThis.Analizar.mono,sleep=ms=>new Promise(r=>setTimeout(r,ms)),clave=(n,h,v)=>crypto.createHash('sha256').update((v||VERSION)+'\n'+h+'\n'+n).digest('hex').slice(0,40);
 class Mala extends Error{}
 const ff=(a,max)=>new Promise((ok,no)=>{const p=spawn('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe',...a],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),600000),L=[];let n=0;p.stdout.on('data',b=>{n+=b.length;if(n>max)p.kill('SIGKILL');else L.push(b)});p.on('error',e=>{clearTimeout(t);no(e)});p.on('close',(c,s)=>{clearTimeout(t);n>max?no(new Mala('Es muy larga: como mucho 10 minutos')):c?no(new Mala('El archivo está estropeado o no lleva sonido')):ok(Buffer.concat(L))})});
@@ -26,8 +26,8 @@ async function prepara(n,real,id,todos,h){
   /* se analiza el mp3 ya hecho, no el original: así el mapa cae en la milésima exacta de lo que va a sonar en la tele */
   const b=await ff(['-i','file:'+tmp,'-ac','2','-ar','44100','-f','f32le','-'],600.5*44100*8),m=b.length>>3,I=new DataView(b.buffer,b.byteOffset),A=new Float32Array(m),B=new Float32Array(m);for(let i=0;i<m;i++){A[i]=I.getFloat32(i*8,true);B[i]=I.getFloat32(i*8+4,true)}
   if(m<44100*12)throw new Mala('Es muy corta: hacen falta al menos 12 segundos');
-  const a=await analizar(MONO({length:m,numberOfChannels:2,sampleRate:44100,getChannelData:c=>c?B:A})),q=montar(a.golpes,a.beats,a.dur,a.act);if(q.f.length<8)throw new Mala('No encuentro golpes claros en esta grabación');
-  const mp=fs.readFileSync(tmp),j={v:1,...et,dur:+a.dur.toFixed(1),bpm:a.bpm,cuadra:cuadra(q,a.golpes),sonido:crypto.createHash('sha256').update(mp).digest('hex'),beats:a.beats.map(x=>+x.toFixed(3)),n:q};
+  const a=await analizar(MONO({length:m,numberOfChannels:2,sampleRate:44100,getChannelData:c=>c?B:A})),q=montar(a.golpes,a.beats,a.dur,a.act,a);if(q.f.length<8)throw new Mala('No encuentro golpes claros en esta grabación');
+  const mp=fs.readFileSync(tmp),j={v:1,...et,dur:+a.dur.toFixed(1),bpm:a.bpm,cuadra:cuadra(q,a.golpes),sonido:crypto.createHash('sha256').update(mp).digest('hex'),beats:a.beats.map(x=>+x.toFixed(3)),unos:a.unos,av:q.av,n:solo(q)};
   fs.renameSync(tmp,fin+'.mp3');fs.writeFileSync(fin+'.json.tmp',JSON.stringify(j));fs.renameSync(fin+'.json.tmp',fin+'.json');return j;
  }finally{fs.rmSync(tmp,{force:true})}
 }

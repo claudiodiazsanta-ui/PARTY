@@ -9,7 +9,7 @@ Tablero, preguntas, dibujo y mímica. No se ha cambiado nada en él.
 ## Ritmo en Familia (`juegos/ritmo/`)
 Las notas bajan por tres columnas. Se toca en el móvil (izquierda, centro, derecha) cuando llegan a la línea.
 
-- **Notas**: sueltas, dobles, largas y ráfagas. **Niveles**: fácil, medio, difícil y experto; cada jugador el suyo.
+- **Notas**: sueltas, repetidas, dobles («¡las dos!») y largas, siempre en la rejilla del compás. Duración máxima: 1:30, 2, 3, 4 minutos o entera. **Niveles**: fácil, medio, difícil y experto; cada jugador el suyo.
 - **Modos**: individual (con récord), todos contra todos (2 a 8), equipos, competición (3 canciones, puntos por puesto y podio) y supervivencia (fallos máximos configurables; cada canción sube la dificultad).
 - **Quién gana**: menos fallos, más puntos, mejor racha o más perfectos. Se compara en porcentaje para que los niveles sean justos entre sí.
 - **Robots** para completar.

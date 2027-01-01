@@ -1,5 +1,12 @@
 # Historial
 
+## 2.5 (versionCode 17)
+- Ritmo: el compás se sigue por tramos, aunque la canción cambie de velocidad, y se busca el «1» de cada compás. Todos los botones caen en la rejilla del compás.
+- Más botones en cada nivel, sin huecos: si se calla la voz, sigue el compás. Notas largas donde de verdad se sostiene una voz, guitarra o bajo. La zona de rayas «¡rápido!» desaparece: ahora son toques sueltos.
+- Duración máxima: 1:30, 2, 3, 4 minutos o entera. El recorte acaba en un «1» con un golpe final. La canción acaba al acabar los botones.
+- El personaje se mueve, salta y da vueltas con los toques. Rachas gigantes que suben por la pantalla, «¡Acelera!», «¡Vas en cabeza!» y «¡Te adelantan!». «¡Las dos!» sobre las notas dobles.
+- Los mapas de las canciones de la carpeta se rehacen solos en el servidor.
+
 ## 2.4 (versionCode 16)
 - El cantante sale del título («Cantante - Título») y no del canal de donde se bajó la canción.
 - La pantalla Canciones enseña la dirección para abrirla desde el ordenador.
@@ -29,6 +36,8 @@ Menú de juegos, Ritmo en Familia y servidor dentro de la app. El Party sigue en
 ## Fallos que enseñaron algo
 | Fallo | Lección |
 |---|---|
+| El ritmo se buscaba con una sola velocidad para toda la canción: una lenta que luego acelera iba descuadrada al principio | Medir contra un detector independiente y por tramos, no solo la media |
+| Partir el pulso por la mitad podía dejarlo en el contratiempo | La mitad buena es la que enlaza sin tropiezo con el tramo siguiente |
 | Al recargar la tele, los móviles seguían con la hora vieja | Identificar cada arranque con un número de sesión |
 | Un fallo en un adorno podía congelar la partida | El dibujo va protegido aparte del juego |
 | La feria daba error con algunas canciones: una función de dibujo se llamaba igual que el pulso | No repetir nombres entre datos y funciones |

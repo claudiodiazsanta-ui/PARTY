@@ -9,6 +9,7 @@ async function pide(v,ruta,ms){const c=corta(ms);try{const t=(await(await fetch(
 const nombre=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))).normalize('NFC')};
 const pon=async(f,b)=>{const r=await fetch('/canciones/'+f,{method:'PUT',headers:H,body:b});if(!r.ok)throw new Error(r.status===507?'sitio':'tele')};
 const limpio=(s,n)=>s.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
+const lis=a=>Array.isArray(a)&&a.length<9999&&a.every(x=>typeof x==='number')?a:undefined;
 function analiza(x){return new Promise((ok,no)=>{const w=new Worker('js/trabajador.js'),t=setTimeout(()=>{w.terminate();no(new Error('mapa'))},240000),f=()=>{clearTimeout(t);w.terminate()};w.onmessage=e=>{f();e.data.ok?ok(e.data):no(new Error('mapa'))};w.onerror=()=>{f();no(new Error('mapa'))};w.postMessage(x.buffer,[x.buffer])})}
 /* op: {libre() ¿se puede trabajar ahora?, di(texto), cambio()} */
 window.Sincro=function(op){
@@ -20,7 +21,7 @@ window.Sincro=function(op){
   for(const x of F){while(!op.libre())await new Promise(r=>setTimeout(r,1500));
    const j=JSON.parse(new TextDecoder().decode(await pide(v,'/p/'+x.id+'.json',60000))),id=hay[x.k]?hay[x.k].id:uid(10),meta={titulo:limpio(j.titulo,40)||'Canción',cantante:limpio(j.cantante,40),tema:limpio(j.tema,24),dur:+j.dur,bpm:+j.bpm,vps:x.k,h:x.id,ext:'aud'};S.di('Bajando '+(++i)+' de '+F.length+': '+meta.titulo);
    let d=null;for(let t=0;!d;t++)try{d=await pide(v,'/p/'+x.id+'.mp3',600000);if(hex(await crypto.subtle.digest('SHA-256',d))!==j.sonido){d=null;throw new Error('cortada')}}catch(e){d=null;if(t>=3||e.message==='clave')throw e;await new Promise(r=>setTimeout(r,1000<<t))}
-   await pon(id+'.aud',d);await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:j.beats,n:j.n},meta)));await pon(id+'.meta',JSON.stringify(meta));nuevas++;op.cambio()}
+   await pon(id+'.aud',d);await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:j.beats,unos:lis(j.unos),av:lis(j.av),n:j.n},meta)));await pon(id+'.meta',JSON.stringify(meta));nuevas++;op.cambio()}
   S.nf=0;S.di((esp?'⏳ El servidor está preparando '+esp+(esp>1?' canciones':' canción')+'. Listas: ':'✅ Carpeta al día: ')+(Q.length-mal.length-esp)+(esp?'':' canciones')+(mal.length?'. No se pueden usar: '+mal.slice(0,3).map(x=>x.n.split('/').pop()).join(', ')+(mal.length>3?'…':''):''));if(nuevas)op.cambio();if(esp)S.tm=setTimeout(()=>S.ya(),8000);
  }
  const S={txt:'',
@@ -51,7 +52,7 @@ window.Sincro=function(op){
       const n=au.length,x=Analizar.mono(au);au=null;
       if(n<44100*12||n>44100*600)throw new Error('duracion');const a=await analiza(x);if(a.n.f.length<8)throw new Error('mapa');
       const id=hay[b]?hay[b].id:uid(10),meta={titulo:et.titulo,cantante:et.cantante,tema:et.tema,dur:+a.dur.toFixed(1),bpm:a.bpm,vps:b,h,ext:'aud'};
-      await pon(id+'.aud',d);await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:a.beats,n:a.n},meta)));await pon(id+'.meta',JSON.stringify(meta));nuevas++;op.cambio();
+      await pon(id+'.aud',d);await pon(id+'.json',JSON.stringify(Object.assign({v:1,id,beats:a.beats,unos:lis(a.unos),av:lis(a.av),n:a.n},meta)));await pon(id+'.meta',JSON.stringify(meta));nuevas++;op.cambio();
      }catch(e){if(/formato|duracion|mapa/.test(e.message))mal[b]=h;else throw e}
     }
     sset('rt_vps_mal',JSON.stringify(mal));const m=Object.keys(mal).map(b=>nombre(b).split('/').pop());S.di('✅ Carpeta al día: '+(L.length-m.length)+' canciones'+(m.length?'. No he podido usar: '+m.slice(0,3).join(', ')+(m.length>3?'…':''):''));if(nuevas)op.cambio();

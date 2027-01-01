@@ -14,6 +14,8 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_mando.js 55` | Pulsa el mando al azar y comprueba que nunca se queda clavado |
 | `t_dificil.js` | Grabaciones flojas, saturadas, con silencios, cortas o rotas |
 | `t_carpeta.js` | Carpeta → VPS → tele, con los programas de Mac/Linux y Windows |
+| `t_compas.js` | Canciones inventadas que cambian de velocidad: pulso, botones en su sitio, sin huecos, niveles y recorte |
+| `t_recorte.js` | Duración máxima en una partida: se recuerda, se sigue a medias y aguanta que cambie el mapa |
 | `t_canciones.js carpeta` | Analiza una carpeta de canciones y valora sus mapas |
 | `t_bingo_reglas.js` | Sorteo, cartones, línea, bingo, dinero, apodos y que no falte ninguna grabación |
 | `t_bingo_partida.js` | Partidas completas en la tele, cierres a mitad, deshacer, dinero, todos los bombos y fallos de dibujo |
@@ -28,6 +30,9 @@ Además, el recorrido completo con dos Syncthing reales, nginx y https (ordenado
 
 ## Resultado con canciones reales
 15 canciones libres de varios estilos. En 13, más del 90 % de las notas de nivel medio caen a menos de 50 ms de un golpe según un analizador independiente. Las dos flojas son piano muy suave: 81 % y 58 % en difícil.
+
+## El compás (2.5)
+Comparado con un detector de investigación (no va en la app) en 24 canciones comerciales: del 81 % al 95 % de los pulsos en su sitio. Tres que cambiaban de velocidad o iban a la mitad pasaron del 2-4 % al 83-96 %. En las 9 de fábrica, que no se usaron para ajustar, 94 %. El «1» del compás acierta en unas dos de cada tres; si falla, solo cambia qué nota se remarca.
 
 ## Sin probar en aparatos reales
 Del bingo: la fluidez del bombo en la Xiaomi Box, cómo suenan las voces y la música por los altavoces, la cámara de iPhone y Android, y la lectura con fotos de vuestros cartones.

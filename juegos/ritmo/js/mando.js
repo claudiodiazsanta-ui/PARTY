@@ -1,7 +1,7 @@
 /* Ritmo en Familia: el móvil. Apunta la hora exacta de cada toque y la manda al instante */
 (function(){
 const {sget,sset,json,esc,uid,MQ,Reloj}=FAMJ,$=s=>document.querySelector(s),ui=$('#ui'),toca=$('#toca'),cab=$('#cab');
-const NIV={f:['Fácil','Despacio, para empezar'],m:['Medio','Con dobles y notas largas'],d:['Difícil','Dedos rápidos'],x:['Experto','Sin piedad']};
+const NIV={f:['Fácil','Despacio, para empezar'],m:['Medio','Más botones y combinaciones'],d:['Difícil','Dedos rápidos'],x:['Experto','Sin piedad']};
 const EMO=['🦁','🐵','🐸','🐷','🦊','🐼','🐯','🐮','🐔','🐧','🦄','🐙','🐨','🐶','🐱','🐰','🦖','🦈','🐝','🦉','👽','🤡','👻','🐻','🐺','🐴','🐲','🐢','😈','🤠','😎','🤓','🤪','🥳','🎅','💩'];
 const COL=['#19c8ff','#ff4fb0','#ffd02e','#4be38a','#ff8a3c','#a883ff','#ff5b5b','#b8f03c'],EQC=COL;
 let id=sget('rt_id');if(!/^[a-z0-9]{10}$/.test(id||'')){id=uid(10);sset('rt_id',id)}
@@ -19,7 +19,7 @@ async function conecta(){
 const pin=()=>{if(mq)mq.pub(T+'h',JSON.stringify({id,c:performance.now(),r:RJ.rtt===null?0:Math.round(RJ.rtt*10)/10}))};setInterval(pin,1000);
 const saluda=()=>{if(mq&&YO)mq.pub(T+'h',JSON.stringify({id,n:YO.n,a:YO.a,nv:YO.nv}))};
 function privado(m){
- if(m.quien){saluda();return}if(m.cara&&YO){YO.a=m.cara;sset('rt_yo',JSON.stringify(YO));saluda();pinta();return}if(m.nv&&YO){YO.nv=m.nv;sset('rt_yo',JSON.stringify(YO));if(!juego)pinta();return}
+ if(m.quien){saluda();return}if(m.msg){if(juego&&!juego.v.msg)juego.v.msg={m:m.msg,t:performance.now()};return}if(m.cara&&YO){YO.a=m.cara;sset('rt_yo',JSON.stringify(YO));saluda();pinta();return}if(m.nv&&YO){YO.nv=m.nv;sset('rt_yo',JSON.stringify(YO));if(!juego)pinta();return}
  if(m.c!==undefined){RJ.dato(m.c,m.s);if(m.z!==undefined)z=m.z;if(m.d){of=m.d;pintaCab()}}
 }
 function llega(s){
@@ -31,7 +31,7 @@ function llega(s){
 async function prepara(c,yo){
  if(cargando===c.k)return;cargando=c.k;let m=null;for(let i=0;i<5&&!m;i++)try{const u=c.mapa[0]==='/'?c.mapa:'/juegos/ritmo/'+c.mapa;const r=await fetch(u,{cache:'no-store'});if(r.ok)m=await r.json()}catch(e){await new Promise(r=>setTimeout(r,500))}
  cargando=null;if(!m||!ST||!ST.can||ST.can.k!==c.k||ST.fase!=='juego')return;
- const jz=Juez(m.n[yo.nv]||m.n.f,yo.nv);if(c.de&&yo.rs)jz.mete(yo.rs,0);PI.escenario(c.e);juego={q0:c.q0||0,de:c.de||0,dur:m.dur||0,k:c.k,ti:c.ti,jz,nv:yo.nv,pausa:ST.pausa,luz:[0,0,0],ab:[0,0,0],fx:[],v:{N:jz.N,beats:m.beats,bi:0,ni:0},ini:false};juego.v.luz=juego.luz;juego.v.per={i:0,mal:0,col:[1,3,5].map(i=>parseInt((ST.modo==='equipos'?EQC[yo.eq]:COL[yo.c]).substr(i,2),16)/255)};juego.bpm=m.bpm||100;{const a=YO?YO.a:yo.a,q=FAM.find(f=>f.a===a&&f.f);PI.cabezas([{f:a[0]==='f'?(q?q.f:sget('rt_mifoto')):null,e:a[0]==='f'?'🙂':a.slice(2)}])}juego.v.fx=juego.fx;of=null;
+ const co=Corta(m,c.mx||0);m=Object.assign({},m,co);const jz=Juez(m.n[yo.nv]||m.n.f,yo.nv);if(c.de&&yo.rs)jz.mete(yo.rs,0);PI.escenario(c.e);juego={q0:c.q0||0,de:c.de||0,dur:Math.min(m.dur||1e9,co.fin),pu:Pulso(m.beats),k:c.k,ti:c.ti,jz,nv:yo.nv,pausa:ST.pausa,luz:[0,0,0],ab:[0,0,0],fx:[],v:{N:jz.N,beats:m.beats,uno:(()=>{const o={},U=new Set(m.unos);m.beats.forEach((t,i)=>{if(U.has(t))o[i]=1});return o})(),av:m.av,bi:0,ni:0},ini:false};juego.v.luz=juego.luz;juego.v.per={i:0,mal:0,col:[1,3,5].map(i=>parseInt((ST.modo==='equipos'?EQC[yo.eq]:COL[yo.c]).substr(i,2),16)/255)};juego.bpm=m.bpm||100;{const a=YO?YO.a:yo.a,q=FAM.find(f=>f.a===a&&f.f);PI.cabezas([{f:a[0]==='f'?(q?q.f:sget('rt_mifoto')):null,e:a[0]==='f'?'🙂':a.slice(2)}])}juego.v.fx=juego.fx;of=null;
  jz.onRes=(i,r)=>{if(juego&&juego.ini&&r===0&&jz.N[i].to)juego.fx.push({z:-1,r:0,t:performance.now()})};pinta();
 }
 /* ---------- dedos ---------- */
@@ -63,7 +63,7 @@ const s=juego.pausa!==null?juego.pausa:z===null||!RJ.listo?-3:(performance.now()
  juego.v.ko=juego.ko;{const q=s-juego.q0,t=juego.pausa!==null||z===null?'':q<-.05&&q>-3?Math.ceil(-q):q>=-.05&&q<.6?'YA':'';if(juego.st!==t){juego.st=t;$('#sem').innerHTML=t===''?'':'<div class="sm"><i class="'+(t===3||t===2?'r':'')+'"></i><i class="'+(t===2||t===1?'a':'')+'"></i><i class="'+(t==='YA'?'v':'')+'"></i></div><span>'+(t==='YA'?'¡YA!':t)+'</span><br><p class="n_'+juego.nv+'">Nivel '+NIV[juego.nv][0]+'</p>'}}
  if(juego.pausa===null&&z!==null&&RJ.listo&&!juego.ko){juego.jz.hasta(s-.03);juego.ini=true}
  for(let i=0;i<3;i++)juego.luz[i]=juego.ab[i]?Math.max(.6,juego.luz[i]*.9):juego.luz[i]*.8;
- {const V=juego.v,f=juego.fx[juego.fx.length-1],q=f&&f.r===0&&performance.now()-f.t<700?1:0;V.per.mal+=(q-V.per.mal)*.12;V.b=400+(s-(V.beats[0]||0))*juego.bpm/60}
+ {const V=juego.v,f=juego.fx[juego.fx.length-1],q=f&&f.r===0&&performance.now()-f.t<700?1:0;V.per.mal+=(q-V.per.mal)*.12;V.b=400+juego.pu(s)}
  {const V=juego.v,g=Math.max(0,1-4*(V.b%1));PI.empieza(n/1000,V.beats.length?g*.7:0,V.b,juego.luz)}
  Object.assign(juego.v,{x:0,y:0,w:W,h:H,s,nv:juego.nv,movil:true,ahora:performance.now(),combo:juego.jz.datos().combo});try{PI.vista(juego.v)}catch(e){if(!bucle.e){bucle.e=1;console.error('dibujo: '+(e.stack||e))}}PI.acaba();if((bucle.k=(bucle.k||0)+1)%12===0&&juego.dur)$('#pro i').style.width=Math.max(0,Math.min(100,100*s/juego.dur))+'%';
 }
@@ -83,7 +83,7 @@ function pinta(){
  else if(yo&&yo.ko)h+='<div class="big">💥</div><p>Has quedado fuera. ¡Anima al resto!</p>';
  else if(f==='juego')h+='<p>'+(yo&&!yo.esp?'Cargando la canción…':'Hay una canción sonando. Entras en la siguiente 👀')+'</p>';
  else h+='<p>'+(!ST?'Conectando con la tele…':yo?'✅ Estás dentro. Mira la tele.':ST.modo==='solo'&&ST.js.length?'Esta partida es de una sola persona. Puedes mirar.':'✅ Conectado. Elegid la partida en la tele.')+'</p>';
- h+='<label class="ft">📸 Poner mi foto en el personaje<input type="file" id="fot" accept="image/*"></label><p><b>Tu dificultad</b>'+(f==='juego'?' (para la siguiente)':'')+'</p><div class="n4">'+Object.keys(NIV).map(k=>'<button data-a="nv" data-v="'+k+'" class="'+(YO.nv===k?'on':'')+'">'+NIV[k][0]+'<br><small>'+NIV[k][1]+'</small></button>').join('')+'</div><p>Izquierda, centro y derecha: toca la columna cuando la nota llegue a la línea. Si es larga, <b>mantén</b>. Si pone <b>¡rápido!</b>, toca muchas veces.</p><button data-a="ed">✏️ Cambiar nombre o cara</button><button data-a="mus">🎤 Añadir canciones</button>';
+ h+='<label class="ft">📸 Poner mi foto en el personaje<input type="file" id="fot" accept="image/*"></label><p><b>Tu dificultad</b>'+(f==='juego'?' (para la siguiente)':'')+'</p><div class="n4">'+Object.keys(NIV).map(k=>'<button data-a="nv" data-v="'+k+'" class="'+(YO.nv===k?'on':'')+'">'+NIV[k][0]+'<br><small>'+NIV[k][1]+'</small></button>').join('')+'</div><p>Izquierda, centro y derecha: toca la columna cuando la nota llegue a la línea. Si es larga, <b>mantén</b>. Si pone <b>¡las dos!</b>, toca izquierda y derecha a la vez.</p><button data-a="ed">✏️ Cambiar nombre o cara</button><button data-a="mus">🎤 Añadir canciones</button>';
  if(pinta.h===h&&ui.firstChild&&!pinta.b)return;const y=ui.scrollTop;ui.innerHTML=h;ui.scrollTop=y;pinta.h=h;
 }
 /* ---------- foto para el personaje ---------- */
