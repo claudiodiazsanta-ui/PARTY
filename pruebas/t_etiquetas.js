@@ -17,6 +17,11 @@ const tag=(t,c,enc)=>{const q=(k,s)=>{if(!s)return Buffer.alloc(0);const d=Buffe
  ['Por la raja de tu falda - Estopa (letra)','Canal Letras','Por la raja de tu falda - Estopa letra.mp3','Por la raja de tu falda','Estopa'],
  ['La Unión - Lobo-Hombre en París - Letra','Otro canal','La Unión - Lobo-Hombre en París - Letra.mp3','Lobo-Hombre en París','La Unión'],
  ['Michael Jackson - Thriller (Lyrics)','Canal Music','Michael Jackson - Thriller Lyrics.mp3','Thriller','Michael Jackson'],
- ['','','Estopa - Vino Tinto.mp3','Vino Tinto','Estopa']
-].forEach(x=>{const r=E(tag(x[0],x[1]),x[2],'',['Michael Jackson - Thriller Lyrics.mp3','Estopa - Vino Tinto.mp3','Beat It - Michael Jackson Lyrics.mp3','Por la raja de tu falda - Estopa letra.mp3']),ok=r.titulo===x[3]&&r.cantante===x[4];if(!ok)mal++;console.log((ok?'  ✔ ':'  ✘ ')+x[2]+' → '+r.titulo+' | '+r.cantante)});
-console.log(mal?'FALLAN '+mal:'TODO BIEN (20)');process.exit(mal?1:0);
+ ['','','Estopa - Vino Tinto.mp3','Vino Tinto','Estopa'],
+ ['Cruz de navajas- Mecano (Letra)','jirafonaz','Cruz de navajas- Mecano Letra.mp3','Cruz de navajas','Mecano'],
+ ['Mecano - Hijo de la luna (Letra/Lyrics)','Mecano','Mecano - Hijo de la luna LetraLyrics.mp3','Hijo de la luna','Mecano'],
+ ['Hijo de la luna Letra/Lyrics','Mecano','Mecano - Hijo de la luna LetraLyrics.mp3','Hijo de la luna','Mecano'],
+ ['20 de Enero - La Oreja De Van Gogh (letra)','Un canal','La Oreja de Van Gogh - 20 de Enero.mp3','20 de Enero','La Oreja De Van Gogh'],
+ ['Looking For Paradise Lyrics','peubatista896','Alejandro Sanz - Looking For Paradise.mp3','Looking For Paradise','Alejandro Sanz']
+].forEach(x=>{const r=E(tag(x[0],x[1]),x[2],'',['Michael Jackson - Thriller Lyrics.mp3','Estopa - Vino Tinto.mp3','Mecano - Hijo de la luna LetraLyrics.mp3','Beat It - Michael Jackson Lyrics.mp3','Por la raja de tu falda - Estopa letra.mp3']),ok=r.titulo===x[3]&&r.cantante===x[4];if(!ok)mal++;console.log((ok?'  ✔ ':'  ✘ ')+x[2]+' → '+r.titulo+' | '+r.cantante)});
+console.log(mal?'FALLAN '+mal:'TODO BIEN (25)');process.exit(mal?1:0);

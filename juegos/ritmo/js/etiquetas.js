@@ -21,19 +21,23 @@ function lee(b){const o={};try{
 }catch(e){}return o}
 const limpio=(s,n)=>String(s||'').normalize('NFC').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,n).trim();
 /* quita los añadidos típicos de los vídeos: (Video Oficial), [Lyrics], (Audio)… */
-const poda=s=>s.replace(/\s+[-–—]\s+(?:letra|lyrics?|(?:audio|v[ií]deo)(?:\s+oficial)?|official\s+\w+)\s*$/i,'').replace(/^\s*(.*?\S)\s+(?:official|oficial)\s+(?:(?:lyrics?|music|hd|4k)\s+)*(?:video|v[ií]deo|audio|visuali[sz]er)\s*$/i,'$1').replace(/\s*[([](?:[^)\]]*\b(?:official|oficial|lyrics?|letra|audio|video|v[ií]deo|visuali[sz]er|hd|4k|hq)\b[^)\]]*)[)\]]/gi,'').trim();
+const poda=s=>s.replace(/\s+[-–—]\s+(?:letra|lyrics?|(?:audio|v[ií]deo)(?:\s+oficial)?|official\s+\w+)\s*$/i,'').replace(/^\s*(.*?\S)\s+(?:official|oficial)\s+(?:(?:lyrics?|music|hd|4k)\s+)*(?:video|v[ií]deo|audio|visuali[sz]er)\s*$/i,'$1').replace(/\s*[([](?:[^)\]]*\b(?:official|oficial|lyrics?|letra|audio|video|v[ií]deo|visuali[sz]er|hd|4k|hq)\b[^)\]]*)[)\]]/gi,'').replace(/(\S)\s+(?:letra\s*\/\s*lyrics?|lyrics?)\s*$/i,'$1').trim();
+/* «Uno - Otro», también «Uno- Otro»; los guiones de dentro de una palabra no cortan */
+const corte=s=>{const m=/^(.*?\S)\s*[-–—]\s+(\S.*)$/.exec(s);return m?[m[1],m[2]]:null};
 function genero(s){s=lim(s).trim();const m=/^\(?(\d{1,3})\)?$/.exec(s),p=/^\(\d+\)(.+)$/.exec(s);if(m)return GEN[+m[1]]||'';if(p)s=p[1];s=s.split(/[;/,]/)[0].trim();const e=ES[s.toLowerCase()];return e!==undefined?e:s.charAt(0).toUpperCase()+s.slice(1)}
 /* b: bytes del archivo · archivo: su nombre · carpeta: el género que le ha puesto la familia, si lo hay */
 /* otros: nombres de los demás archivos de la carpeta, para reconocer «Título - Cantante» cuando ese cantante ya sale en otra canción */
-g.Etiquetas=function(b,archivo,carpeta,otros){const o=lee(b);let n=poda(String(archivo).replace(/\.[^.]+$/,'').replace(/_/g,' ')).replace(/^\d{1,3}\s*[.)-]\s+/,''),c='';const i=n.search(/\s[-–—]\s/);if(i>0){c=n.slice(0,i);n=n.slice(i+3)}
+g.Etiquetas=function(b,archivo,carpeta,otros){const o=lee(b);let n=poda(String(archivo).replace(/\.[^.]+$/,'').replace(/_/g,' ')).replace(/^\d{1,3}\s*[.)-]\s+/,''),c='';const i=corte(n);if(i){c=i[0];n=i[1]}
  /* en lo bajado de internet el cantante de la etiqueta suele ser el canal. Si el título es «Cantante - Título», manda él */
  let t=poda(o.t||''),ct=limpio(o.c||o.a,40);if(/^(unknown|desconocido|various|varios)/i.test(ct))ct='';
- const ig=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9ñ]/g,''),k=t.search(/\s[-–—]\s/);
- if(k>0){const a=t.slice(0,k).trim(),z=t.slice(k+3).trim(),f=ig(archivo),version=/^(?:\d{4}\s+)?(?:remaster|live|en vivo|en directo|remix|radio edit|acoustic|ac[uú]stic|instrumental|karaoke|versi[oó]n|parte?\b|extended|mono|stereo|single|demo|bonus)/i.test(z);
+ const ig=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9ñ]/g,''),k=corte(t);
+ if(k){const a=k[0].trim(),z=k[1].trim(),f=ig(archivo),version=/^(?:\d{4}\s+)?(?:remaster|live|en vivo|en directo|remix|radio edit|acoustic|ac[uú]stic|instrumental|karaoke|versi[oó]n|parte?\b|extended|mono|stereo|single|demo|bonus)/i.test(z);
   if(ct&&ig(ct)===ig(z)){t=a}
+  else if(c&&ig(c)===ig(z)){t=a;ct=limpio(z,40)}   /* el nombre del archivo lo dice al revés: manda el archivo */
   else if(ct&&ig(ct)===ig(a))t=z;
   else if(!version&&(!ct||(f.indexOf(ig(a))===0&&f.indexOf(ig(ct))<0)||ig(ct).indexOf(ig(a))===0||/official|oficial|vevo|topic|lyrics?|letras?|music\b|records|channel|canal|\btv\b|karaoke/i.test(ct))){t=z;ct=limpio(a,40)}}
- const lado=s=>{const k=String(s).search(/\s[-–—]\s/);return k>0?ig(poda(s.slice(0,k))):''},veces=s=>{const x=ig(s);return x?(otros||[]).filter(f=>f!==archivo&&lado(f)===x).length:0};
+ else if(c&&t&&ig(n)===ig(t))ct=limpio(c,40);   /* archivo «Cantante - Título» con ese mismo título */
+ const lado=s=>{const k=corte(String(s));return k?ig(poda(k[0])):''},veces=s=>{const x=ig(s);return x?(otros||[]).filter(f=>f!==archivo&&lado(f)===x).length:0};
  if(!ct)ct=limpio(c,40);if(!t)t=n;if(veces(t)>veces(ct)){const x=t;t=ct;ct=limpio(x,40)}
  ct=ct.replace(/\s*(?:-\s*topic|vevo|official|oficial)$/i,'').trim();
  return{titulo:limpio(t,40)||limpio(n,40)||'Canción',cantante:ct||limpio(c,40),tema:limpio(carpeta,24)||limpio(genero(o.g),24)||'De casa'}};
