@@ -5,7 +5,7 @@ Móviles (navegador) ──wifi de casa──► App de la tele (Xiaomi Box)
                                         ├─ Hub.java: servidor web + canal de mensajes (MQTT por WebSocket)
                                         ├─ WebView: el juego, el sonido y la clasificación oficial
                                         └─ carpeta privada con las canciones de la familia
-Ordenador ──► VPS (opcional) ◄── la tele descarga lo nuevo
+Ordenador ──► servidor (prepara la canción) ◄── la tele la descarga entera
 ```
 
 La tele manda. Los móviles abren una página que les sirve la propia tele; no se instala nada en ellos.
@@ -32,7 +32,8 @@ La tele manda. Los móviles abren una página que les sirve la propia tele; no s
 | `js/pista.js` | Dibujo, personajes, público y efectos |
 | `js/escenarios.js` | Los 13 escenarios |
 | `js/analizar.js`, `mapa.js`, `trabajador.js` | De la canción a las notas |
-| `js/subir.js`, `sincro.js` | Canciones desde el móvil y desde el VPS |
+| `js/subir.js`, `sincro.js` | Canciones desde el móvil y desde el servidor |
+| `js/etiquetas.js` | Título, cantante y género de un archivo |
 
 Datos guardados en la tele: `rt_s_<modo>_<casilla>` (partidas), `rt_rec` (récords), `rt_fam` y `rt_f_<id>` (jugadores y fotos), `rt_vps` (enlace). Los del Party empiezan por `pf3_`: no tocarlos.
 

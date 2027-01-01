@@ -1,19 +1,30 @@
 # Meter canciones
 
-## Desde el móvil (sin nada más)
-1. En la tele: Ritmo → **Canciones** → escanea el QR.
-2. Escribe el tema (opcional) y elige los archivos. Valen mp3, m4a, wav y vídeos del móvil.
-3. Espera al ✅. La canción se queda en la tele.
+Salen todas juntas, en orden alfabético, con título, cantante y género. En la lista se puede ordenar por título, cantante o género, y ver solo un género.
 
-Mínimo 12 segundos. El resultado indica cuántas notas caen justo sobre un golpe de la música.
+**De dónde salen esos datos:** de las etiquetas del archivo. Si no tiene, del nombre `Cantante - Título.mp3`. Si la canción está en una subcarpeta, el nombre de la subcarpeta es su género.
 
-## Carpeta del ordenador, a través del VPS
-**En el VPS, una vez.** Copia allí la carpeta `servidor-canciones` y ejecuta `sudo bash instalar.sh`. Al acabar muestra un código `familia:…`. Abre en el cortafuegos de Hostinger el puerto TCP que indique.
+Valen mp3, m4a, wav, ogg, flac, wma y vídeos mp4 o mov, de 12 segundos a 10 minutos y hasta 120 MB.
 
-**En el ordenador, una vez.** Abre `ordenador/sincronizar-mac.command` o `ordenador/sincronizar-windows.bat` y pega el código. Se crea la carpeta de canciones: cada subcarpeta es un tema.
+## Desde el ordenador (lo normal)
 
-**En la tele, una vez.** Ritmo → Canciones → QR → pega el código en «enlazar».
+```
+Carpeta del PC → Syncthing → servidor → un trabajador la prepara → la tele la descarga → se juega sin internet
+```
 
-Desde entonces, lo que entra en la carpeta aparece en la tele, y lo que se quita, se quita. Lo borrado queda 30 días en la papelera del VPS. Si la carpeta aparece vacía de golpe, no se borra nada. Las canciones descargadas funcionan sin internet.
+1. Copia la canción en la carpeta «Canciones del juego».
+2. El servidor la deja lista en segundos: volumen igualado, datos y notas de los cuatro niveles.
+3. La tele la descarga entera. Mira cada 5 minutos, al abrir el juego y con el botón «Mirar la carpeta del ordenador».
 
-El código es una llave: no lo publiques ni lo subas al repositorio. Las peticiones van firmadas y caducan, pero el audio viaja sin cifrar.
+La partida nunca depende de internet: la canción ya está en la tele. Lo que se quita de la carpeta se quita de la tele; con la carpeta vacía no se borra nada.
+
+**Piezas** (en `servidor-canciones/`): `carpeta.py` entrega las canciones, con peticiones firmadas y solo lectura; `preparador.js` las prepara con el mismo analizador del juego. Necesitan delante un servidor web con https. El código de enlace es una llave: no se publica.
+
+## Desde el móvil
+En la tele: Ritmo → **Canciones** → QR → elige los archivos → espera al ✅.
+
+## Sin Syncthing
+`instalar.sh`, `canciones.py` y los programas de `ordenador/` hacen lo mismo con su propio puerto. Es la alternativa para quien no tenga Syncthing.
+
+## Canciones incluidas
+Nueve: cuatro compuestas para el juego y cinco libres de Kevin MacLeod (CC BY 4.0). Créditos en `juegos/ritmo/canciones/CREDITOS.md`. Para incluir otra libre: `herramientas/incluir.js`.

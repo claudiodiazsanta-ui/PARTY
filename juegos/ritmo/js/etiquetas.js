@@ -1,0 +1,30 @@
+/* Título, cantante y género de un archivo de música: primero sus etiquetas (mp3, m4a, flac, ogg) y, si no las tiene, el nombre «Cantante - Título» */
+(function(g){
+const GEN='Blues|Rock clásico|Country|Dance|Disco|Funk|Grunge|Hip-Hop|Jazz|Metal|New Age|Clásicos|Otros|Pop|R&B|Rap|Reggae|Rock|Techno|Industrial|Alternativa|Ska|Death Metal|Bromas|Banda sonora|Euro-Techno|Ambient|Trip-Hop|Vocal|Jazz+Funk|Fusión|Trance|Clásica|Instrumental|Acid|House|Videojuegos|Sonidos|Gospel|Noise|Rock alternativo|Bajo|Soul|Punk|Espacial|Meditación|Pop instrumental|Rock instrumental|Étnica|Gótica|Darkwave|Techno-Industrial|Electrónica|Pop-Folk|Eurodance|Dream|Rock sureño|Comedia|Cult|Gangsta|Top 40|Rap cristiano|Pop/Funk|Jungle|Nativa|Cabaret|New Wave|Psicodélica|Rave|Musical|Tráiler|Lo-Fi|Tribal|Acid Punk|Acid Jazz|Polka|Retro|Musical|Rock & Roll|Hard Rock'.split('|');
+const ES={classical:'Clásica',electronic:'Electrónica',electronica:'Electrónica',soundtrack:'Banda sonora',latin:'Latina','latin music':'Latina',children:'Infantil',"children's music":'Infantil','kids':'Infantil',christmas:'Navidad',holiday:'Navidad',world:'Del mundo',other:'',unknown:'',music:'','hip hop':'Hip-Hop'};
+const txt=(b,c)=>{try{return new TextDecoder(c).decode(b)}catch(e){return''}},lim=s=>String(s||'').split('\u0000').filter(x=>x.trim())[0]||'';
+const u32=(b,i)=>((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3])>>>0,asc=(b,i,n)=>{let s='';for(let k=0;k<n&&i+k<b.length;k++)s+=String.fromCharCode(b[i+k]);return s},sy=(b,i)=>(b[i]&127)<<21|(b[i+1]&127)<<14|(b[i+2]&127)<<7|(b[i+3]&127);
+function latin(b){const s=txt(b,'utf-8');return s.indexOf('\ufffd')<0?s:txt(b,'windows-1252')}   /* muchas etiquetas «latin1» llevan en realidad utf-8 */
+function cuadro(b){const c=b[0],r=b.subarray(1);return lim(c===0?latin(r):c===3?txt(r,'utf-8'):c===2?txt(r,'utf-16be'):r[0]===254&&r[1]===255?txt(r.subarray(2),'utf-16be'):txt(r[0]===255?r.subarray(2):r,'utf-16le'))}
+function id3(b,o){const v=b[3],fl=b[5];let p=10;const fin=Math.min(b.length,10+sy(b,6));let d=b;
+ if(fl&128&&v<4){const y=[];for(let i=10;i<fin&&i<400000;i++){y.push(b[i]);if(b[i]===255&&b[i+1]===0)i++}d=new Uint8Array(y);p=0}
+ if(fl&64&&v>2)p+=v===4?sy(d,p):u32(d,p)+4;const F=d===b?fin:d.length,q=v===2?{TT2:'t',TP1:'c',TCO:'g'}:{TIT2:'t',TPE1:'c',TCON:'g'},hc=v===2?6:10;
+ while(p+hc<F){const k=asc(d,p,v===2?3:4);if(!/^[A-Z0-9]+$/.test(k))break;const n=v===2?d[p+3]<<16|d[p+4]<<8|d[p+5]:v===4?sy(d,p+4):u32(d,p+4);if(n<1||p+hc+n>F+1)break;if(q[k]&&n<4000&&!o[q[k]]){let z=d.subarray(p+hc,p+hc+n);if(v===4&&d[p+9]&1)z=z.subarray(4);o[q[k]]=cuadro(z)}p+=hc+n}}
+function mp4(b,o){const anda=(i,f,hijos)=>{for(let c=0;i+8<=f&&c<5000;c++){let n=u32(b,i),h=8;const k=asc(b,i+4,4);if(n===1){n=u32(b,i+8)*4294967296+u32(b,i+12);h=16}if(n===0)n=f-i;if(n<h||i+n>f)break;hijos(k,i+h,i+n);i+=n}};
+ anda(0,b.length,(k,i,f)=>{if(k==='moov')anda(i,f,(k,i,f)=>{if(k==='udta')anda(i,f,(k,i,f)=>{if(k==='meta')anda(i+4,f,(k,i,f)=>{if(k==='ilst')anda(i,f,(k,i,f)=>{const q={'\u00a9nam':'t','\u00a9ART':'c','\u00a9gen':'g','gnre':'n','aART':'a'}[k];if(q)anda(i,f,(k,i,f)=>{if(k!=='data'||f-i>4000)return;if(q==='n')o.g=o.g||GEN[(b[i+8]<<8|b[i+9])-1]||'';else o[q]=txt(b.subarray(i+8,f),'utf-8')})})})})})})}
+function vorbis(b,i,o){const l=i=>(b[i]|b[i+1]<<8|b[i+2]<<16|b[i+3]<<24)>>>0;i+=4+l(i);let n=Math.min(l(i),200);i+=4;while(n-->0&&i+4<b.length){const m=l(i);i+=4;if(i+m>b.length)break;if(m<4000){const s=txt(b.subarray(i,i+m),'utf-8'),e=s.indexOf('='),q={TITLE:'t',ARTIST:'c',GENRE:'g'}[s.slice(0,e).toUpperCase()];if(q&&!o[q])o[q]=s.slice(e+1)}i+=m}}
+function lee(b){const o={};try{
+ if(asc(b,0,3)==='ID3')id3(b,o);else if(asc(b,4,4)==='ftyp')mp4(b,o);
+ else if(asc(b,0,4)==='fLaC'){for(let i=4,u=0;!u&&i+4<b.length;){u=b[i]&128;const n=b[i+1]<<16|b[i+2]<<8|b[i+3];if((b[i]&127)===4)vorbis(b,i+4,o);i+=4+n}}
+ else if(asc(b,0,4)==='OggS'){const s=asc(b,0,Math.min(b.length,8000)),a=s.indexOf('\u0003vorbis'),c=s.indexOf('OpusTags');if(a>0)vorbis(b,a+7,o);else if(c>0)vorbis(b,c+8,o)}
+ const f=b.length-128;if(f>0&&asc(b,f,3)==='TAG'){const q=(i,n)=>lim(latin(b.subarray(f+i,f+i+n)));o.t=o.t||q(3,30);o.c=o.c||q(33,30);if(!o.g&&b[f+127]<255)o.g=GEN[b[f+127]]||''}
+}catch(e){}return o}
+const limpio=(s,n)=>String(s||'').normalize('NFC').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,n).trim();
+/* quita los añadidos típicos de los vídeos: (Video Oficial), [Lyrics], (Audio)… */
+const poda=s=>s.replace(/\s*[([](?:[^)\]]*\b(?:official|oficial|lyrics?|letra|audio|video|v[ií]deo|visuali[sz]er|hd|4k|hq)\b[^)\]]*)[)\]]/gi,'').trim();
+function genero(s){s=lim(s).trim();const m=/^\(?(\d{1,3})\)?$/.exec(s),p=/^\(\d+\)(.+)$/.exec(s);if(m)return GEN[+m[1]]||'';if(p)s=p[1];s=s.split(/[;/,]/)[0].trim();const e=ES[s.toLowerCase()];return e!==undefined?e:s.charAt(0).toUpperCase()+s.slice(1)}
+/* b: bytes del archivo · archivo: su nombre · carpeta: el género que le ha puesto la familia, si lo hay */
+g.Etiquetas=function(b,archivo,carpeta){const o=lee(b);let n=poda(String(archivo).replace(/\.[^.]+$/,'').replace(/_/g,' ')).replace(/^\d{1,3}\s*[.)-]\s+/,''),c='';const i=n.search(/\s[-–—]\s/);if(i>0){c=n.slice(0,i);n=n.slice(i+3)}
+ const ct=limpio(o.c||o.a,40);return{titulo:limpio(poda(o.t||''),40)||limpio(n,40)||'Canción',cantante:/^(unknown|desconocido|various|varios)/i.test(ct)?limpio(c,40):ct||limpio(c,40),tema:limpio(carpeta,24)||limpio(genero(o.g),24)||'De casa'}};
+if(typeof module==='object')module.exports=g.Etiquetas;
+})(typeof window==='object'?window:globalThis);

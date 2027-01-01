@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+/* El trabajador de las canciones: en cuanto llega una a la carpeta, la deja lista para jugar (sonido ligero con el volumen igualado,
+   título, cantante, género y mapa de notas de los cuatro niveles). La tele solo descarga el resultado.
+   Usa el mismo analizador que el juego. Entorno: CARPETA, INDICE (lo escribe carpeta.py), LISTAS, MOTOR (carpeta con analizar.js, mapa.js y etiquetas.js) */
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),{spawn}=require('child_process');
+const {CARPETA,INDICE,LISTAS,MOTOR}=process.env,{analizar}=require(path.join(MOTOR,'analizar.js')),{montar,cuadra}=require(path.join(MOTOR,'mapa.js')),Etiquetas=require(path.join(MOTOR,'etiquetas.js'));
+const VERSION='1';              /* súbela si mejora el analizador: las canciones se preparan otra vez solas. Igual en carpeta.py */
+const MONO=globalThis.Analizar.mono,sleep=ms=>new Promise(r=>setTimeout(r,ms)),clave=(n,h)=>crypto.createHash('sha256').update(VERSION+'\n'+h+'\n'+n).digest('hex').slice(0,40);
+class Mala extends Error{}
+const ff=(a,max)=>new Promise((ok,no)=>{const p=spawn('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe',...a],{stdio:['ignore','pipe','ignore']}),t=setTimeout(()=>p.kill('SIGKILL'),600000),L=[];let n=0;p.stdout.on('data',b=>{n+=b.length;if(n>max)p.kill('SIGKILL');else L.push(b)});p.on('error',e=>{clearTimeout(t);no(e)});p.on('close',(c,s)=>{clearTimeout(t);n>max?no(new Mala('Es muy larga: como mucho 10 minutos')):c?no(new Mala('El archivo está estropeado o no lleva sonido')):ok(Buffer.concat(L))})});
+async function prepara(n,real,id){
+ const f='file:'+path.join(CARPETA,real),tmp=path.join(LISTAS,id+'.tmp.mp3'),fin=path.join(LISTAS,id);
+ try{
+  const et=Etiquetas(new Uint8Array(fs.readFileSync(path.join(CARPETA,real))),path.basename(n),n.includes('/')?n.split('/')[0]:'');
+  await ff(['-y','-i',f,'-map','0:a:0','-t','601','-map_metadata','-1','-af','loudnorm=I=-15:TP=-1.5','-ar','44100','-ac','2','-c:a','libmp3lame','-b:a','160k',tmp],1e6);
+  /* se analiza el mp3 ya hecho, no el original: así el mapa cae en la milésima exacta de lo que va a sonar en la tele */
+  const b=await ff(['-i','file:'+tmp,'-ac','2','-ar','44100','-f','f32le','-'],600.5*44100*8),m=b.length>>3,I=new DataView(b.buffer,b.byteOffset),A=new Float32Array(m),B=new Float32Array(m);for(let i=0;i<m;i++){A[i]=I.getFloat32(i*8,true);B[i]=I.getFloat32(i*8+4,true)}
+  if(m<44100*12)throw new Mala('Es muy corta: hacen falta al menos 12 segundos');
+  const a=await analizar(MONO({length:m,numberOfChannels:2,sampleRate:44100,getChannelData:c=>c?B:A})),q=montar(a.golpes,a.beats,a.dur,a.act);if(q.f.length<8)throw new Mala('No encuentro golpes claros en esta grabación');
+  const mp=fs.readFileSync(tmp),j={v:1,...et,dur:+a.dur.toFixed(1),bpm:a.bpm,cuadra:cuadra(q,a.golpes),sonido:crypto.createHash('sha256').update(mp).digest('hex'),beats:a.beats.map(x=>+x.toFixed(3)),n:q};
+  fs.renameSync(tmp,fin+'.mp3');fs.writeFileSync(fin+'.json.tmp',JSON.stringify(j));fs.renameSync(fin+'.json.tmp',fin+'.json');return j;
+ }finally{fs.rmSync(tmp,{force:true})}
+}
+(async()=>{fs.mkdirSync(LISTAS,{recursive:true});for(const f of fs.readdirSync(LISTAS))if(/\.tmp/.test(f))fs.rmSync(path.join(LISTAS,f));
+ console.log('Trabajador de canciones en marcha');const intentos={};let limpia=0;
+ for(;;){fs.writeFileSync(path.join(LISTAS,'latido'),'');let x={};try{x=JSON.parse(fs.readFileSync(INDICE,'utf8'))}catch(e){}
+  const vivas=new Set();let hecho=false;
+  for(const n in x){const[,h,real]=x[n],id=clave(n,h),p=path.join(LISTAS,id);vivas.add(id);if(hecho||fs.existsSync(p+'.json')||fs.existsSync(p+'.mal')||(intentos[id]||0)>Date.now())continue;
+   const t=Date.now();try{const j=await prepara(n,real,id);console.log('✅ '+j.titulo+' · '+((Date.now()-t)/1000).toFixed(1)+' s · fácil '+j.n.f.length+', medio '+j.n.m.length+', difícil '+j.n.d.length+', experto '+j.n.x.length)}
+   catch(e){if(e instanceof Mala){fs.writeFileSync(p+'.mal',e.message);console.log('❌ '+n+': '+e.message)}else{intentos[id]=Date.now()+300000;console.log('⚠️ '+n+': '+(e.code||e.message)+'. Lo intento otra vez en 5 minutos')}}hecho=true}   /* de una en una, y se vuelve a mirar la carpeta */
+  if(Date.now()-limpia>3600000&&Object.keys(x).length){limpia=Date.now();for(const f of fs.readdirSync(LISTAS)){const p=path.join(LISTAS,f);if(!vivas.has(f.split('.')[0])&&Date.now()-fs.statSync(p).mtimeMs>30*864e5)fs.rmSync(p)}}   /* copias preparadas de canciones quitadas hace más de un mes */
+  await sleep(hecho?200:3000)}
+})();

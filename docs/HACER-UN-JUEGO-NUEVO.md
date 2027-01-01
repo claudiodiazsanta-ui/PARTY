@@ -20,6 +20,8 @@
 | Reloj de `mando.js` (`RJ`) | Hora común con precisión de milésimas | Pulsadores, reflejos, carreras |
 | `juez.js` | Aciertos por tiempo, rachas | Karaoke, baile, batería |
 | `analizar.js` + `mapa.js` | Pulso y golpes de una canción | Todo lo que lleve música |
+| `etiquetas.js` | Datos de mp3, m4a, flac y ogg | Cualquier lista de música |
+| `preparador.js` | Trabajador que deja canciones listas en el servidor | Karaoke |
 | `escenarios.js` | 13 fondos animados | Fondos, karaoke, podios |
 | `pista.js` | Personajes con foto, público, chispas | Podios, avatares |
 | Listos, semáforo, pausa, «falta alguien» (`tele.js`) | El ciclo completo de una partida | Copiar como base |

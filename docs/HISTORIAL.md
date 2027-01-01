@@ -1,5 +1,11 @@
 # Historial
 
+## 2.2 (versionCode 14)
+- Cinco canciones libres más, de varios géneros: nueve en total.
+- Lista alfabética con título, cantante y género, leídos del archivo.
+- Carpeta del ordenador por Syncthing. El servidor prepara las canciones y la tele solo descarga.
+- Conexión reforzada: reintentos, comprobación de cada descarga y partida sin depender de internet.
+
 ## 2.1 (versionCode 13)
 - Modos competición y supervivencia; cuatro formas de ganar; «listos» y semáforo.
 - Pausa para todos, guardar a mitad de canción, volver sin quien falte.
@@ -18,4 +24,5 @@ Menú de juegos, Ritmo en Familia y servidor dentro de la app. El Party sigue en
 | La feria daba error con algunas canciones: una función de dibujo se llamaba igual que el pulso | No repetir nombres entre datos y funciones |
 | El velo oscuro de «listos» se quedaba durante la canción | Probar el camino completo, no solo la demostración |
 | «Seguir sin esa persona» se volvía a preguntar en cada canción | Lo decidido se guarda con la partida |
+| La lista de canciones podía quedarse vieja si se leía dos veces a la vez | Solo vale la última lectura |
 | La prueba del servidor tardaba 90 s en acabar | Simular el corte real, no un móvil parado |
