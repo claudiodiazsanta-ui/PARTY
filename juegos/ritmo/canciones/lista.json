@@ -1,0 +1,42 @@
+[
+ {
+  "id": "barrio",
+  "titulo": "Noche de Barrio",
+  "tema": "Fiesta",
+  "bpm": 94,
+  "dur": 79.4,
+  "icono": "🌃",
+  "audio": "canciones/barrio.mp3",
+  "mapa": "canciones/barrio.json"
+ },
+ {
+  "id": "cumbia",
+  "titulo": "La Cumbia del Salón",
+  "tema": "Fiesta",
+  "bpm": 98,
+  "dur": 81.2,
+  "icono": "🪗",
+  "audio": "canciones/cumbia.mp3",
+  "mapa": "canciones/cumbia.json"
+ },
+ {
+  "id": "orbita",
+  "titulo": "Órbita Eléctrica",
+  "tema": "Eléctrica",
+  "bpm": 126,
+  "dur": 75.2,
+  "icono": "🚀",
+  "audio": "canciones/orbita.mp3",
+  "mapa": "canciones/orbita.json"
+ },
+ {
+  "id": "campanas",
+  "titulo": "Campanas en Casa",
+  "tema": "Peques y Navidad",
+  "bpm": 112,
+  "dur": 62.8,
+  "icono": "🔔",
+  "audio": "canciones/campanas.mp3",
+  "mapa": "canciones/campanas.json"
+ }
+]

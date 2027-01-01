@@ -1,0 +1,8 @@
+# La clave de firma y las canciones de la familia no se suben nunca
+*.jks
+*.keystore
+clave.txt
+canciones-privadas/
+out/
+node_modules/
+*.class
