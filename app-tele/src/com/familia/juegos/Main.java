@@ -52,6 +52,9 @@ public class Main extends Activity {
     volatile TextToSpeech tts;
     volatile boolean ttsOk;
     Hub hub;
+    volatile Micros micros;
+    /* los micrófonos solo responden al karaoke que lleva la app, nunca a una página de fuera */
+    volatile boolean enKaraoke;
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -59,6 +62,7 @@ public class Main extends Activity {
         pref = getSharedPreferences("juegos", MODE_PRIVATE);
         data = getSharedPreferences("partidas", MODE_PRIVATE);
         tv = isTv();
+        if (android.os.Build.VERSION.SDK_INT >= 23) micros = new Micros(getApplicationContext());
         hub = new Hub(new Hub.Source() { @Override public java.io.InputStream open(String p) throws java.io.IOException {
             return getAssets().open(p.startsWith("juegos/party/") ? p.substring(7) : p);
         } }, new java.io.File(getFilesDir(), "canciones"));
@@ -87,6 +91,10 @@ public class Main extends Activity {
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) fail(String.valueOf(e.getDescription()));
+            }
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap i) {
+                enKaraoke = hub.port() != 0 && url != null && url.startsWith("http://127.0.0.1:" + hub.port() + "/juegos/karaoke/");
+                if (micros != null) micros.cierra();
             }
             @Override public void onPageFinished(WebView v, String url) {
                 if (!failed && !"about:blank".equals(url)) web.requestFocus();
@@ -150,6 +158,20 @@ public class Main extends Activity {
             if (id == null || !id.matches("[a-z0-9]{1,20}")) return;
             runOnUiThread(new Runnable() { @Override public void run() { juego(id); } });
         }
+        /** Micrófonos enchufados a la tele. "" si este Android no puede. */
+        @JavascriptInterface public String micLista() { return micros == null || !enKaraoke ? "" : "{\"ent\":" + micros.lista() + ",\"usb\":" + micros.enchufes() + "}"; }
+        /** 1 si ya hay permiso; si no, Android lo pregunta. */
+        @JavascriptInterface public int micPermiso(boolean pide) {
+            if (micros == null || !enKaraoke) return 0;
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return 1;
+            if (pide) runOnUiThread(new Runnable() { @Override public void run() { requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7); } });
+            return 0;
+        }
+        @JavascriptInterface public void micAbre(int id) { if (micros != null && enKaraoke) micros.abre(id); }
+        @JavascriptInterface public void micCierra() { if (micros != null) micros.cierra(); }
+        @JavascriptInterface public void micOir(boolean si) { if (micros != null && enKaraoke) micros.oir(si); }
+        @JavascriptInterface public void micMide() { if (micros != null && enKaraoke) micros.mide(); }
+        @JavascriptInterface public String micEstado() { return micros == null || !enKaraoke ? "{}" : micros.estado(); }
         @JavascriptInterface public void estado(String j) { if (hub != null) hub.estado(j); }
         @JavascriptInterface public String juegos() { try { return new String(Hub.all(getAssets().open("juegos.json")), "UTF-8"); } catch (Exception e) { return "[]"; } }
         @JavascriptInterface public String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
@@ -322,7 +344,7 @@ public class Main extends Activity {
         if (setup.getVisibility() == View.VISIBLE) finish();
     }
 
-    @Override protected void onPause() { data.edit().commit(); super.onPause(); web.onPause(); }
+    @Override protected void onPause() { data.edit().commit(); if (micros != null) micros.cierra(); super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onDestroy() { if (hub != null) hub.stop(); try { if (tts != null) tts.shutdown(); } catch (Exception e) { /* nada */ } web.destroy(); super.onDestroy(); }
 }

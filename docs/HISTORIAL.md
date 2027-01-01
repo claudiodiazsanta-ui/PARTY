@@ -1,5 +1,10 @@
 # Historial
 
+## 2.10 (versionCode 23)
+Karaoke: **Ajustes → Probar micrófonos USB**. Dice si la caja reconoce el micrófono, si las dos voces llegan por separado y cuánto se tarda en oírse por la tele (pita tres veces y mide la vuelta). Todavía no se puntúa con ellos.
+- Permiso nuevo de micrófono: solo se pide al entrar en esa pantalla con algo enchufado. Solo responde al karaoke de la app, no a páginas de fuera. Nada se graba.
+- Hace falta Android 6 o más. Sin probar con micrófonos de verdad.
+
 ## Página del móvil del karaoke, después de la 2.9.1 (sin cambiar la app)
 - **Conexión directa**: el navegador de la tele esconde su dirección con un nombre «.local» que algunos móviles no resuelven. Entonces todo iba por internet, al contrario que en Ritmo. Ahora el móvil usa también la dirección que dice la tele.
 - Si la conexión directa no sale o se pierde, se sigue intentando. Antes podía no rehacerse nunca.

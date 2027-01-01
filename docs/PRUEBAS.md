@@ -38,6 +38,7 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_karaoke_cortes.js` | Sin conexión directa, servidor caído, recargas, permiso negado, quien llega tarde, tele reiniciada |
 | `t_karaoke_directo.js` | El navegador esconde la dirección de la tele: el móvil llega igual por la wifi, y si se corta se rehace |
 | `t_karaoke_red.js` | La wifi parpadea: la conexión se queda muda sin avisar y todos vuelven solos |
+| `t_karaoke_micros.js` | Pantalla de micrófonos USB con una app de mentira: no lo ve, solo da corriente, voces juntas o separadas, retraso |
 | `t_karaoke_mando.js` | Mando al azar por todas las pantallas; 2, 4 y 8 cantantes en dos tamaños de tele |
 | `t_karaoke_sincronia.js` | Que la palabra se ilumine cuando suena de verdad, midiendo lo que sale por el altavoz |
 | `t_karaoke_voces.js` | Oír las voces por la tele: apagado de serie, se enciende y se apaga |
@@ -55,6 +56,7 @@ Además, el recorrido completo con dos Syncthing reales, nginx y https (ordenado
 Comparado con un detector de investigación (no va en la app) en 24 canciones comerciales: del 81 % al 95 % de los pulsos en su sitio. Tres que cambiaban de velocidad o iban a la mitad pasaron del 2-4 % al 83-96 %. En las 9 de fábrica, que no se usaron para ajustar, 94 %. El «1» del compás acierta en unas dos de cada tres; si falla, solo cambia qué nota se remarca.
 
 ## Sin probar en aparatos reales
+- **Micrófonos USB (2.10)**: ni que la Xiaomi los acepte ni el retraso. Para eso es la pantalla.
 - **Karaoke 2.9.1**: la 2.9 se probó en casa con la tele y móviles; los arreglos de la 2.9.1 (botón de Safari, micrófono que vuelve solo, latido, octavas) solo con móviles simulados.
 - **Karaoke, sincronía de la letra**: una de cada diez frases puede irse más de 0,1–0,5 s en la mayoría; en las peores (Beat It, Like A Prayer, Total Eclipse, Bohemian Rhapsody), más de 0,7–1,5 s. Es la diferencia con los tiempos del catálogo, no oído por personas.
 De la 2.8: que la música deje de ir lenta en la tele donde se notó. En la caja no se ha podido medir; «Calibrar y ajustes» dice ahora si la música se retrasó en la última canción.
