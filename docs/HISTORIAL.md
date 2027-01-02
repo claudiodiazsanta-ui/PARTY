@@ -1,5 +1,16 @@
 # Historial
 
+## 2.14 (versionCode 27)
+Después de probar la 2.13 en casa.
+- **Crazy Bomb, fallar vuelve a costar**: esquivar quita un fallo cada **5 calaveras** (antes 2). Antes de la partida se elige 5, 3 o nada. Lo mismo vale para atacar o curar a un compañero; rescatar a quien ha caído sigue siendo cada dos.
+- **La nota entre dos calaveras**: líneas en las que solo vale una casilla. Si la nota se escapa es fallo y las calaveras de esa línea no cuentan como esquivadas, así que no sale a cuenta quedarse quieto.
+- Los avisos del móvil («¡Más calaveras!», niebla) salen arriba y pequeños: tapaban la pista.
+- **Canciones por género**, con su título cada grupo. Lo averigua el servidor solo, también en las nuevas: pregunta a dos catálogos públicos (solo título y cantante) y mira el idioma de la letra. Lo que no aparece queda en «Sin género», al final. Se puede seguir ordenando por título o cantante.
+- **Sigue sola**: al elegir la canción (o todas las que pide la partida), a los 10 segundos sin tocar el mando pasa a «¿Listos?» con el escenario que haya. Quitarla lo para. Con todos listos empieza a los 3 segundos; si falta alguien, está «Empezar sin esperar».
+
+Aprendido:
+- Un catálogo solo llama «Pop» a tres de cada cuatro canciones. Separan de verdad el segundo catálogo y el idioma.
+
 ## 2.13 (versionCode 26)
 Crazy Bomb, más difícil: en casa no se pisaba ninguna calavera.
 - **El doble de calaveras** en las tres cantidades y los cuatro niveles.

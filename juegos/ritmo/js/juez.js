@@ -5,7 +5,7 @@
 const MARGEN={f:1.45,m:1.25,d:1,x:.85},PESO=[0,.5,.8,1];   /* 0 fallo · 1 vale · 2 bien · 3 perfecto */
 function Juez(notas,nivel){
  const k=MARGEN[nivel]||1,P=.05*k,B=.1*k,V=.15*k;
- const N=notas.map(n=>({t:n[0],k:n[1],z:n[2],d:n[3]||0,c:n[4]||0,r:null,q:null,h:{},n:0,to:false,fin:null}));N.forEach(n=>{if(n.k===4&&n.c)n.r=-1});
+ const N=notas.map(n=>({t:n[0],k:n[1],z:n[2],d:n[3]||0,c:n[4]||0,r:null,q:null,h:{},n:0,to:false,fin:null}));/* par: la nota que va en la misma línea que la calavera */N.forEach((n,i)=>{if(n.k!==4)return;if(n.c)n.r=-1;for(let j=Math.max(0,i-4);j<Math.min(N.length,i+4);j++)if(N[j].k!==4&&Math.abs(N[j].t-n.t)<.002)n.par=N[j]});
  const W=Math.min(.13,V),NB=N.filter(n=>n.k===4).length;let extras=0,ptr=0,sucio=true,st=null,dts=[];
  const cal=d=>{d=Math.abs(d);return d<=P+1e-9?3:d<=B+1e-9?2:1};
  const largo=(n,t)=>{const f=(t-n.t)/n.d;return f>=.82?n.q:f>=.45?Math.max(1,n.q-1):0};
@@ -32,7 +32,7 @@ function Juez(notas,nivel){
   /* avanza hasta la hora t: lo que ya no se puede acertar es fallo. La tele llama con un margen para los toques que aún vienen de camino */
   hasta(t){
    for(let i=ptr;i<N.length;i++){const n=N[i];if(n.t+V>=t)break;
-    if(n.r===null&&n.k===4)J.poner(i,3);
+    /* calavera al lado de una nota: si la nota se escapa, esquivarla no cuenta. No sale a cuenta quedarse quieto */if(n.r===null&&n.k===4){const q=n.par;if(q&&q.q===null&&!(q.r>0)){n.r=-1;sucio=true}else J.poner(i,3)}
     if(n.r===null){
      if(n.k<2||(n.k===2&&n.q===null)){n.to=true;J.poner(i,0)}
      else if(n.k===2){if(t>=n.t+n.d)J.poner(i,n.q)}
@@ -77,7 +77,7 @@ function Corta(mapa,max){
 }
 /* Crazy Bomb: añade bombas trampa a una canción sin tocar ni una de sus notas. Caen siempre en la rejilla del compás y, con la misma semilla, la tele y los móviles ponen las mismas.
    cuantas: 1 pocas, 2 normales, 3 muchas. Van apretando según avanza la canción */
-/* mas: el doble de calaveras y, además, cinco tandas dormidas (n[4]=1..5, un 25 % más cada una). La tanda k solo se despierta si pasan 30 s sin pisar ninguna, así que no hace falta que empiece antes de 30·k */
+/* mas: el doble de calaveras y, además, cinco tandas dormidas (n[4]=1..5, un 25 % más cada una). La tanda k solo se despierta si pasan 30 s sin pisar ninguna, así que no hace falta que empiece antes de 30·k. Con mas = 3, además, líneas con la nota buena entre dos calaveras */
 function Trampas(notas,beats,nivel,cuantas,semilla,corte,mas){
  if(!cuantas||notas.length<12||beats.length<12)return notas;let a=semilla>>>0;const az=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const CADA=([0,11,7.2,4.6,1.7][cuantas]||7.2)/(mas?2.2:1),PEG=mas?.8:1.4,MISMA={f:.6,m:.45,d:.38,x:.32}[nivel]||.45,OTRA={f:.38,m:.3,d:.22,x:.16}[nivel]||.3,JUNTAS={f:.3,m:.6,d:.8,x:.9}[nivel]||.6,L=notas.map(n=>({t:n[0],e:n[0]+(n[1]===2?n[3]:0),z:n[1]===1?[0,2]:[n[2]],k:n[1]}));
@@ -88,8 +88,8 @@ function Trampas(notas,beats,nivel,cuantas,semilla,corte,mas){
   const j=cer.find(n=>Math.abs(n.t-g)<.07),t=j?j.t:g;const an=cer.filter(n=>n.t<t-.05).slice(-2);
   for(let z=0;z<3;z++){if(cer.some(n=>n.z.includes(z)?t>n.t-MISMA&&t<n.e+MISMA:n!==j&&(Math.abs(n.t-t)>.03&&Math.abs(n.t-t)<OTRA||nivel==='f'&&t>n.t&&t<n.e+.3)))continue;
    let s=peso+(j?JUNTAS:.9);/* la que más engaña: la que seguiría el dibujo de las dos notas de antes */if(an.length===2&&t-an[0].t<1.6&&an[0].k!==1&&an[1].k!==1){const d=an[1].z[0]-an[0].z[0];if(d&&an[1].z[0]+d===z||!d&&an[1].z[0]===z)s+=1}C.push({t,z,s,j:!!j})}});
- const B=[];let ult=t0-CADA*.5,zu=-1,ju=null;while(ult<t1){const iv=CADA*(1.25-.55*(ult-t0)/Math.max(1,t1-t0))*(.8+.4*az()),q=C.filter(c=>c.t>ult+Math.max(PEG,iv*.7)&&c.t<ult+iv*1.5);if(!q.length){ult+=iv*.5;continue}let m=null,ms=-9;q.forEach(c=>{const s=c.s+az()*1.3-(c.z===zu?.6:0)-(c.j===ju?.7:0);if(s>ms){ms=s;m=c}});B.push([+m.t.toFixed(3),4,m.z]);ult=m.t;zu=m.z;ju=m.j}
- if(mas)for(let k=1;k<=5;k++){const a=Math.max(t0,30*k),n=Math.round(.25*B.filter(b=>!b[4]&&b[0]>=a).length);if(t1-a<8)break;for(let i=0;i<n;i++){const w=(t1-a)/n,x=a+w*i;let m=null,ms=-9;C.forEach(c=>{if(c.t<x||c.t>=x+w||B.some(b=>Math.abs(b[0]-c.t)<.45))return;const s=c.s+az()*1.3;if(s>ms){ms=s;m=c}});if(m)B.push([+m.t.toFixed(3),4,m.z,0,k])}}
+ const B=[],otra=(m,k)=>{if(!(mas>2)||!m.j||az()>.75)return;const c=C.find(c=>c.j&&c.z!==m.z&&Math.abs(c.t-m.t)<.002);if(c)B.push(k?[+c.t.toFixed(3),4,c.z,0,k]:[+c.t.toFixed(3),4,c.z])};let ult=t0-CADA*.5,zu=-1,ju=null;while(ult<t1){const iv=CADA*(1.25-.55*(ult-t0)/Math.max(1,t1-t0))*(.8+.4*az()),q=C.filter(c=>c.t>ult+Math.max(PEG,iv*.7)&&c.t<ult+iv*1.5);if(!q.length){ult+=iv*.5;continue}let m=null,ms=-9;q.forEach(c=>{const s=c.s+(mas>2&&c.j?.5:0)+az()*1.3-(c.z===zu?.6:0)-(c.j===ju?.7:0);if(s>ms){ms=s;m=c}});B.push([+m.t.toFixed(3),4,m.z]);otra(m);ult=m.t;zu=m.z;ju=m.j}
+ if(mas)for(let k=1;k<=5;k++){const a=Math.max(t0,30*k),n=Math.round(.25*B.filter(b=>!b[4]&&b[0]>=a).length);if(t1-a<8)break;for(let i=0;i<n;i++){const w=(t1-a)/n,x=a+w*i;let m=null,ms=-9;C.forEach(c=>{if(c.t<x||c.t>=x+w||B.some(b=>Math.abs(b[0]-c.t)<.45))return;const s=c.s+az()*1.3;if(s>ms){ms=s;m=c}});if(m){B.push([+m.t.toFixed(3),4,m.z,0,k]);otra(m,k)}}}
  return notas.concat(B).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
 }
 /* pulso de la canción en cada momento, aunque cambie de velocidad */

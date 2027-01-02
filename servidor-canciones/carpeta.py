@@ -14,6 +14,7 @@ if len(CLAVE) < 20:
 MAX_ARCHIVO, MARGEN = 120_000_000, 600
 LISTAS = E.get('LISTAS') or os.path.join(os.path.dirname(INDICE), 'listas')
 FICHAS = os.path.join(os.path.dirname(INDICE), 'fichas.json')        # título, cantante, disco y carátula confirmados
+GENEROS = os.path.join(os.path.dirname(INDICE), 'generos.json')      # género de cada canción
 CARATULAS = os.path.join(os.path.dirname(INDICE), 'caratulas')
 LETRAS = os.path.join(os.path.dirname(INDICE), 'letras')               # karaoke: letras con tiempos, según el sonido exacto
 KARAOKE = os.path.join(os.path.dirname(INDICE), 'karaoke')             # lo que deja hecho karaoke.py
@@ -97,6 +98,9 @@ def estado(k, v):
     z = FICHA.get(n) or {}
     if z.get('h') == v[1] and z.get('c'):
         r.update(c=z['c'], d=z.get('disco', ''))
+    z = GENERO.get(n) or {}
+    if z.get('h') == v[1] and z.get('g'):
+        r['g'] = z['g']
     if os.path.exists(p + '.json'):
         return dict(r, e='lista')
     try:
@@ -199,6 +203,88 @@ def caratulas():
                 time.sleep(1.5)
         except Exception as x:
             print('Carátulas: lo intento luego (%s)' % type(x).__name__, flush=True)
+            espera = 600
+        time.sleep(espera)
+
+# ---- Género: se pregunta a dos catálogos públicos (solo título y cantante) y se mira el idioma de la letra. Así «Pop» no se lleva casi todas
+GENERO = lee(GENEROS)
+TIENDA = E.get('TIENDA', 'https://itunes.apple.com/search?entity=song&limit=10&country=ES&term=')
+DISCO = E.get('DISCO', 'https://api.deezer.com/album/')
+FAMILIAS = (('U', r'reggaeton|regueton|urban|trap'), ('RE', r'rock en espanol'), ('PE', r'pop en espanol'), ('T', r'salsa|tropical|cumbia|bachata|merengue'), ('L', r'latin|mexic|flamenc'),
+            ('R', r'rock|metal|punk|grunge'), ('A', r'alternativ'), ('H', r'rap|hip hop'), ('E', r'electro|dance|house|techno'), ('S', r'r b|soul|funk|disco'), ('P', r'pop|cantautor'))
+NOMBRES = {'U': 'Urbano y reguetón', 'RE': 'Rock en español', 'PE': 'Pop en español', 'T': 'Latino', 'L': 'Latino', 'R': 'Rock', 'H': 'Hip hop', 'E': 'Electrónica y dance', 'S': 'Soul y funk', 'P': 'Pop'}
+
+def en_espanol(letras):
+    p = llano(' '.join(re.sub(r'\[[^\]]*\]', ' ', str(l)) for l in letras)).split()
+    return len(p) > 20 and sum(x in ('que', 'de', 'la', 'el', 'y', 'en', 'mi', 'un', 'por', 'los', 'con', 'una', 'se', 'lo') for x in p) > .12 * len(p)
+
+def decide(nombres, espanol):
+    """Recuento de los géneros que dicen los catálogos → uno de los nuestros, o ''"""
+    V = {}
+    for g in nombres:
+        f = next((f for f, r in FAMILIAS if re.search(r, llano(g))), None)
+        if f:
+            V[f] = V.get(f, 0) + 1
+    if 'A' in V:                                                                # «alternativa» a secas: solo vale si no hay nada más claro
+        a = V.pop('A')
+        V = V or {'R': a}
+    if not V:
+        return ''
+    n = sum(V.values())
+    if V.get('U', 0) >= .25 * n or V.get('H') and (V.get('L') or V.get('U')):
+        return NOMBRES['U']
+    if V.get('T', 0) >= .25 * n:
+        return NOMBRES['T']
+    if V.get('RE', 0) >= .25 * n:
+        return NOMBRES['RE']
+    if espanol:
+        V['PE'] = V.get('PE', 0) + V.pop('P', 0)
+        V['RE'] = V.get('RE', 0) + V.pop('R', 0)
+    return NOMBRES[max(V, key=lambda k: (V[k], k in ('P', 'PE')))]
+
+def genero(titulo, cantante, letras):
+    """(género, seguro). Sin la tienda queda solo lo que digan los discos, y se vuelve a mirar más tarde"""
+    suyo = lambda a: bool(llano(a)) and (dentro(llano(a), llano(cantante)) or dentro(llano(cantante), llano(a)))
+    q, N, seguro = llano(cantante + ' ' + titulo)[:120], [], True
+    try:
+        N = [str(z.get('primaryGenreName') or '') for z in json.loads(baja(TIENDA + urllib.parse.quote(q), 2_000_000)).get('results', []) if suyo(z.get('artistName'))]
+    except (OSError, ValueError):
+        seguro = False
+    if not decide(N, False):
+        discos = dict.fromkeys(z['album']['id'] for z in json.loads(baja(BUSCADOR + urllib.parse.quote(q), 2_000_000)).get('data') or [] if suyo(z['artist']['name']))
+        for i in list(discos)[:5]:
+            N += [str(g.get('name')) for g in (json.loads(baja(DISCO + str(int(i)), 2_000_000)).get('genres') or {}).get('data', [])]
+            time.sleep(PAUSA)
+    return decide(N, en_espanol(letras) or any(re.search('en espanol', llano(x)) for x in N)), seguro
+
+PAUSA = float(E.get('PAUSA', 1))
+
+def generos():
+    """Una canción cada vez y despacio. Lo dudoso se vuelve a mirar a la hora; lo que no aparece, a la semana"""
+    while True:
+        espera = 15
+        try:
+            si, _ = mira()
+            for k, v in sorted(si.items()):
+                e = estado(k, v)
+                z = GENERO.get(e['n']) or {}
+                if e['e'] != 'lista' or z.get('h') == v[1] and (z.get('g') and not z.get('p') or time.time() - z.get('t', 0) < (3600 if z.get('p') else 604800)):
+                    continue
+                j, L = lee(os.path.join(LISTAS, e['id'] + '.json')), []
+                try:
+                    with open(os.path.join(LETRAS, sonido(e['id']) + '.json'), encoding='utf-8') as f:
+                        L = [x['l'] for x in json.load(f)][:3]
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
+                g, seguro = genero(str(j.get('titulo') or ''), str(j.get('cantante') or ''), L)
+                GENERO[e['n']] = dict({'g': g, 'h': v[1], 't': int(time.time())}, **({} if seguro else {'p': 1}))
+                with open(GENEROS + '.tmp', 'w', encoding='utf-8') as f:
+                    json.dump(GENERO, f, ensure_ascii=False)
+                os.replace(GENEROS + '.tmp', GENEROS)
+                print('🎼 %s: %s%s' % (e['n'], g or 'sin género', '' if seguro else ' (provisional)'), flush=True)
+                time.sleep(4 * PAUSA)
+        except Exception as x:
+            print('Géneros: lo intento luego (%s)' % type(x).__name__, flush=True)
             espera = 600
         time.sleep(espera)
 
@@ -381,6 +467,7 @@ if __name__ == '__main__':
     threading.Thread(target=vigila, daemon=True).start()
     if E.get('CARATULAS', '1') != '0':
         threading.Thread(target=caratulas, daemon=True).start()
+        threading.Thread(target=generos, daemon=True).start()
     if E.get('KARAOKE', '0') == '1':
         threading.Thread(target=letras, daemon=True).start()
     S(('127.0.0.1', PUERTO), H).serve_forever()
