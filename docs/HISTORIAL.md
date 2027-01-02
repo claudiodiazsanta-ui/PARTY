@@ -1,5 +1,12 @@
 # Historial
 
+## 2.11 (versionCode 24)
+Ritmo: modo nuevo **Crazy Bomb**, aparte de todos los demás. Karaoke, Party y Bingo no se tocan.
+- **Calaveras**: fichas negras con una calavera blanca que no hay que tocar. Se suman a la canción de siempre sin cambiar ninguna de sus notas, en el nivel de cada persona. Cada vez hay más según avanza la canción. Las pone la app: no hay que volver a preparar canciones ni tocar el servidor.
+- **Se cae** por fallos (3, 5, 10, 15 o 20) o por pisar bombas (1, 3, 5 u 8). Las bombas que quedan se ven dibujadas en la tele y en el móvil. Esquivar una quita un fallo (se puede apagar).
+- **Individual**, **Versus** (sin fallos, esquivar le manda un fallo al rival que va mejor; nunca elimina) y **Sinergia** (sin fallos, esquivar le quita uno al compañero; entre todos se rescata a quien cae). De 1 a 8, con robots, en partidas de 1, 3 o 5 canciones.
+- Récords y casillas propios. Se puede dejar a medias y seguir otro día con las mismas calaveras.
+
 ## 2.10 (versionCode 23)
 Karaoke: **Ajustes → Probar micrófonos USB**. Dice si la caja reconoce el micrófono, si las dos voces llegan por separado y cuánto se tarda en oírse por la tele (pita tres veces y mide la vuelta). Todavía no se puntúa con ellos.
 - Permiso nuevo de micrófono: solo se pide al entrar en esa pantalla con algo enchufado. Solo responde al karaoke de la app, no a páginas de fuera. Nada se graba.

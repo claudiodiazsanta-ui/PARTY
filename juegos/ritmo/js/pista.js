@@ -4,7 +4,7 @@
 const BL=[1,1,1],RA=[1,.62,.15],ORO=[1,.8,.25],rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const AHEAD={f:2.3,m:2,d:1.7,x:1.4},TX=1024,TY=2048;
 /* mensajes de racha: a partir de cuántas seguidas sale cada uno */
-const RACHA=[[10,'¡QUÉ RITMO!','#7dffb2'],[20,'¡CALIENTE!','#ffd23c'],[30,'¡EN LLAMAS!','#ff8a2e'],[50,'¡IMPARABLE!','#ff5bd0'],[75,'¡BESTIAL!','#b58cff'],[100,'¡LEYENDA!','#ffe27a'],[150,'¡DE OTRO PLANETA!','#6be7ff']],ROTA=7,METRA=8,LIDER=10,ACEL=11,PASAN=12;
+const RACHA=[[10,'¡QUÉ RITMO!','#7dffb2'],[20,'¡CALIENTE!','#ffd23c'],[30,'¡EN LLAMAS!','#ff8a2e'],[50,'¡IMPARABLE!','#ff5bd0'],[75,'¡BESTIAL!','#b58cff'],[100,'¡LEYENDA!','#ffe27a'],[150,'¡DE OTRO PLANETA!','#6be7ff']],ROTA=7,METRA=8,LIDER=10,ACEL=11,PASAN=12,ATACA=13,AYUDA=14;
 const PAL=['¡FALLO!','VALE','¡BIEN!','¡PERFECTO!'],PC=['#ff5b6e','#ffffff','#6dffb0','#5df2ff'];
 function atlas(){
  const c=document.createElement('canvas');c.width=TX;c.height=TY;const x=c.getContext('2d'),S={};
@@ -28,7 +28,10 @@ function atlas(){
  pieza('foco',748,128,(w,h)=>{for(let y=0;y<h;y+=2){const q=x.createLinearGradient(0,0,w,0),m=.5*(y/h)+.03,a=(1-y/h)*.8;q.addColorStop(Math.max(0,.5-m),'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,'+a+')');q.addColorStop(Math.min(1,.5+m),'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,y,w,2)}});
  for(let i=0;i<8;i++)S['cab'+i]=[(i*128+1)/TX,743/TY,(i*128+127)/TX,891/TY];
  en('chispa',0,1790,128,128,()=>{x.translate(64,64);x.fillStyle='#fff';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?9:60;x.lineTo(Math.cos(a)*d,Math.sin(a)*d)}x.fill()});
+ /* bomba trampa: ficha negra con una calavera blanca que sobresale */
+ en('bomba',416,0,256,138,(w,h)=>{x.shadowColor='#ff2a3a';x.shadowBlur=12;x.fillStyle='#4a0710';pil(12,50,w-12,h-10,34);x.fill();x.fillStyle='#07070c';pil(12,36,w-12,110,34);x.fill();x.shadowBlur=0;x.strokeStyle='#fff';x.lineWidth=6;x.stroke();x.fillStyle='#ffffff2e';pil(30,42,w-30,62,12);x.fill();const a=w/2;x.shadowColor='#000';x.shadowBlur=8;x.fillStyle='#fff';x.beginPath();x.ellipse(a,48,42,40,0,0,7);x.fill();x.beginPath();x.rect(a-24,76,48,28);x.fill();x.shadowBlur=0;x.fillStyle='#07070c';[-1,1].forEach(s=>{x.beginPath();x.ellipse(a+s*17,52,12,13,0,0,7);x.fill()});x.beginPath();x.moveTo(a,64);x.lineTo(a-7,77);x.lineTo(a+7,77);x.fill();[-10,0,10].forEach(s=>x.fillRect(a+s-2,86,4,18))});
  const rotula=()=>{
+ txt('j4','¡BOOM!','#ff8a2e',674,0,292,68,58);txt('j5','¡ESQUIVADA!','#8dffb0',674,70,292,68,52);[['m13',880,894,144,128,'⚡','+1 FALLO','#ff9db0'],['m14',900,1920,124,126,'💚','−1 FALLO','#8dffb0']].forEach(m=>en(m[0],m[1],m[2],m[3],m[4],(w,h)=>{x.fillStyle='#fff';x.font='74px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif';x.fillText(m[5],w/2,46);x.font='27px Lilita,system-ui,Roboto,sans-serif';x.lineWidth=7;x.strokeStyle='#0b0a2a';x.strokeText(m[6],w/2,106);x.fillStyle=m[7];x.fillText(m[6],w/2,106)}));
  PAL.forEach((t,i)=>txt('j'+i,t,PC[i],(i%2)*512,260+(i>>1)*120,510,118,84));txt('rap','¡RÁPIDO!',"#ffc24a",0,500,510,118,84);txt('man','MANTÉN',"#ffffff",512,500,510,118,76);
  for(let i=0;i<10;i++)txt('d'+i,String(i),'#ffffff',i*100,620,98,118,92);
  RACHA.concat([[0,'¡RACHA ROTA!','#ff7d8c'],[0,'¡METRALLETA!','#ffc24a'],[0,'¡ELIMINADO!','#ff5b6e']]).forEach((m,i)=>txt('m'+i,m[1],m[2],(i%2)*512,1030+(i>>1)*150,510,148,100));txt('m10','¡VAS EN CABEZA!','#ffe27a',130,1790,446,126,84);txt('m11','¡ACELERA!','#ff8a2e',578,1790,446,126,92);txt('m12','¡TE ADELANTAN!','#ff9db0',0,1920,446,126,80);txt('dos','¡LAS DOS!','#ffffff',448,1920,330,126,76);txt('dx','x','#ffffff',780,1920,118,126,104);
@@ -106,7 +109,7 @@ function Pista(cv,op){
    const fin=v.movil?.262:.345,linea=v.y+v.h*(v.movil?.71:.79),DZ=5.2,hor=v.y+v.h*((fin*(1+DZ)-(v.movil?.71:.79))/DZ),cx=v.x+v.w/2,hw=Math.min(v.w*(v.movil?.485:.455),v.h*(v.movil?9:.64)),ah=AHEAD[v.nv]||2,pu=v.b||0,gol=Math.max(0,1-3.2*(pu-Math.floor(pu))),yf=v.y+v.h*fin;
    /* el muñeco responde: se lanza al lado que tocas, salta con los dobles y da una vuelta entera en cada racha grande */
    if(v.per){const p=v.per;if(p.x===undefined){p.x=p.vx=p.y=p.vy=0;p.ft=-1;p.gt=-9e9;p.at=v.ahora}const dt=Math.min(.05,Math.max(0,(v.ahora-p.at)/1000));p.at=v.ahora;
-    for(let n=v.fx?v.fx.length-1:-1;n>=0&&v.fx[n].t>p.ft;n--){const f=v.fx[n];if(f.r>0&&f.z>=0){p.vx+=(f.z-1)*26;if(p.y<.6)p.vy=Math.max(p.vy,f.z===1?15:f.r===3?11:8)}}if(v.fx&&v.fx.length)p.ft=Math.max(p.ft,v.fx[v.fx.length-1].t);
+    for(let n=v.fx?v.fx.length-1:-1;n>=0&&v.fx[n].t>p.ft;n--){const f=v.fx[n];if(f.r===4)p.vy=Math.max(p.vy,19);else if(f.r>0&&f.r<4&&f.z>=0){p.vx+=(f.z-1)*26;if(p.y<.6)p.vy=Math.max(p.vy,f.z===1?15:f.r===3?11:8)}}if(v.fx&&v.fx.length)p.ft=Math.max(p.ft,v.fx[v.fx.length-1].t);
     const ob=v.luz?(v.luz[2]-v.luz[0])*1.5:0;p.vx+=((ob-p.x)*120-p.vx*13)*dt;p.x=Math.max(-2.6,Math.min(2.6,p.x+p.vx*dt));p.vy-=62*dt;p.y+=p.vy*dt;if(p.y<0){p.y=0;p.vy=0}}
    const k=dt=>Math.max(v.movil?.69:.87,1+dt/ah*DZ),P=(X,w,up)=>[cx+X*hw/w,hor+(linea-hor)/w-(up||0)*hw/w,w],lz=z=>-1+z*2/3,far=1+DZ,near=v.movil?.69:.83;
    const suelo=(s,x0,x1,w0,w1,col,a0,a1,l)=>q(s,P(x0,w1),P(x1,w1),P(x1,w0),P(x0,w0),col,a1,l,a0);
@@ -136,7 +139,10 @@ function Pista(cv,op){
    const N=v.ko?[]:v.N||[];let i=v.ni||0;while(i<N.length&&N[i].t+(N[i].d||0)<v.s-.7)i++;v.ni=i;let j=i;while(j<N.length&&N[j].t<v.s+ah)j++;
    const gema=(z,t,al)=>{const w=k(t-v.s),m=.035,a=P(lz(z)+m,w),b=P(lz(z+1)-m,w),h=(b[0]-a[0])*(v.w<v.h*.55&&!v.movil?.5:.4),al2=al*Math.min(1,(far-w)*1.6);
      caja('liso',a[0]+h*.3,a[1]+h*.18,b[0]-a[0]-h*.6,h*.42,[.01,.01,.06],al2*.6);if(!v.simple)caja('luz',a[0]-h*.5,a[1]-h*1.1,b[0]-a[0]+h,h*2,C[z],al2*.35,1);caja('g'+z,a[0],a[1]-h*.72,b[0]-a[0],h,BL,al2)};
+   /* la bomba late en rojo; al cruzar la línea sin que la toquen se apaga */
+   const bomba=(z,t,al)=>{const w=k(t-v.s),m=.01,a=P(lz(z)+m,w),b=P(lz(z+1)-m,w),h=(b[0]-a[0])*(v.w<v.h*.55&&!v.movil?.5:.4),al2=al*Math.min(1,(far-w)*1.6),l=.55+.45*Math.sin(v.s*11);caja('luz',a[0]-h*.7,a[1]-h*1.6,b[0]-a[0]+h*1.4,h*2.6,[1,.1,.16],al2*(.45+.4*l),1);caja('bomba',a[0],a[1]-h*.953,b[0]-a[0],h*1.233,BL,al2)};
    for(let n=j-1;n>=i;n--){const o=N[n],mal=o.r===0,viejo=v.s-o.t;
+    if(o.k===4){if(o.r===null&&viejo<.3||o.r===3&&viejo<.3)bomba(o.z,o.t,viejo>.06?Math.max(0,1-(viejo-.06)/.24):1);continue}
     if(o.k===3){if(o.n>=o.c&&!o.av){o.av=1;v.msg={m:METRA,t:v.ahora}}const w0=k(Math.max(0,o.t-v.s)),w1=k(Math.min(ah,o.t+o.d-v.s));if(o.r===null&&w1>w0){suelo('haz',-.98,.98,w0,w1,RA,mal?.15:.5,mal?.05:.25);const a=P(0,(w0+Math.min(w1,w0*1.9))/2);if(!mal){const q2=o.c-o.n,hh=hw*.3/a[2];if(o.t-v.s<.5&&q2>0)num(q2,a[0],a[1],hh*1.35,1);else caja('rap',a[0]-hh*2.1,a[1]-hh/2,hh*4.3,hh,BL,1)}}continue}
     if(o.k===2){const act=o.q!==null&&o.r===null,w0=k(Math.max(act?0:-1,o.t-v.s)),w1=k(Math.min(ah,o.t+o.d-v.s));if(w1>w0&&!(o.r>0)){const a=lz(o.z)+.1,b=lz(o.z+1)-.1;suelo('haz',a,b,w0,w1,C[o.z],mal?.2:act?1:.75,mal?.1:act?.9:.5);if(act)suelo('haz',a,b,w0,w1,BL,.35+.2*Math.sin(v.s*40),.2,1)}
       if(o.r===null&&!mal&&(act||viejo<.3)){gema(o.z,act?v.s:o.t,1);if(!v.simple&&!act){const a=P((lz(o.z)+lz(o.z+1))/2,k(o.t+o.d*.45-v.s)),hh=hw*.16/a[2];caja('man',a[0]-hh*2,a[1]-hh/2,hh*4.3,hh,BL,.9)}}continue}
@@ -146,7 +152,7 @@ function Pista(cv,op){
    /* efectos: {z,r,t} */
    if(v.fx)for(let n=v.fx.length-1;n>=0;n--){const f=v.fx[n],e=(v.ahora-f.t)/1000;if(e>.75){v.fx.splice(n,1);continue}
     if(f.z<0||f.r<=0||e>.62)continue;
-    const a=P((lz(f.z)+lz(f.z+1))/2,1),c=C[f.z],top=f.r===3,zw=hw*2/3,U=Math.min(1,e/.32),q1=1-U,y=a[1];
+    const a=P((lz(f.z)+lz(f.z+1))/2,1),bum=f.r===4,c=bum?[1,.36,.08]:f.r===5?[.4,1,.6]:C[f.z],top=f.r===3||bum,zw=hw*2/3*(bum?1.5:f.r===5?.7:1),U=Math.min(1,e/.32),q1=1-U,y=a[1];
     /* columna de luz, destello, dos ondas y trozos de la ficha que saltan */
     if(U<1){const bh=v.h*(top?.5:.3)*(.5+.5*U),bw=zw*(.95-.5*U);q('haz',[a[0]-bw*.35,y-bh,1],[a[0]+bw*.35,y-bh,1],[a[0]+bw/2,y,1],[a[0]-bw/2,y,1],c,0,1,q1*(top?.95:.6));
      const s=zw*(.6+.9*U);caja('luz',a[0]-s,y-s*.9,s*2,s*1.8,c,q1,1);caja('luz',a[0]-s*.45,y-s*.45,s*.9,s*.9,BL,q1,1);caja('aro',a[0]-s,y-s*.45,s*2,s*.9,c,q1,1);
@@ -159,14 +165,14 @@ function Pista(cv,op){
    if(v.av){if(v.ai===undefined||v.ai&&v.av[v.ai-1]>v.s+4)v.ai=0;while(v.ai<v.av.length&&v.av[v.ai]<v.s-1)v.ai++;if(v.ai<v.av.length&&v.av[v.ai]-v.s<1.6&&!v.msg){v.ai++;v.msg={m:ACEL,t:v.ahora}}}
    if(v.msg){const e=(v.ahora-v.msg.t)/1000,m=v.msg.m,ro=m===ROTA,ra=v.msg.n>0,gr=ra?v.msg.g:0,du=ro?.9:ra?1.25+gr*.08:1.35;if(e>du)v.msg=null;else{
      const en=Math.min(1,e/.13),sa=e>du-.3?(du-e)/.3:1,pr=m>=LIDER?3.54:3.45,/* los mensajes van arriba, sobre el personaje: nunca encima de los botones que vienen */hh=Math.min(v.w*.62/3.45,v.h*(v.movil?.062:.09))*(ro?.85:1),z=(1+.5*(1-en)*(1-en))*(1+.05*Math.sin(e*22)*Math.max(0,1-e*2)),
-      co=ro?[1,.3,.4]:m===LIDER?ORO:m===PASAN?[1,.45,.55]:m===ACEL?[1,.5,.15]:m===METRA?RA:rgb(RACHA[m<0?Math.min(6,gr):m][2]),dx=e<.3&&!ro?Math.sin(e*90)*hh*.06*(1-e/.3):0,
+      co=ro?[1,.3,.4]:m===LIDER?ORO:m===PASAN||m===ATACA?[1,.45,.55]:m===AYUDA?[.4,1,.6]:m===ACEL?[1,.5,.15]:m===METRA?RA:rgb(RACHA[m<0?Math.min(6,gr):m][2]),dx=e<.3&&!ro?Math.sin(e*90)*hh*.06*(1-e/.3):0,
       /* la racha asoma con un saltito */
       sub=ra?1-Math.pow(1-Math.min(1,e/.45),3):1,yy=v.y+v.h*(v.movil?.17:.20)+(ra?hh*(1-sub)*.8:0);
      if(!ro){if(!v.simple)for(let i=0;i<8+gr;i++)cuelga('foco',cx,yy,hh*.6,hh*(2.5+gr*.35),i*2*Math.PI/(8+gr)+e*.8,co,.5*sa*en,1,1);caja('luz',cx-hh*3,yy-hh*1.5,hh*6,hh*3,co,.7*sa,1);for(let r=0;r<(gr>1&&!v.simple?3:1);r++){const q0=e-r*.12;if(q0>0&&q0<.4){const s=hh*(.6+q0*(9+gr*2));caja('aro',cx-s,yy-s*.6,s*2,s*1.2,co,1-q0/.4,1)}}}
      if(ra){
       if(!v.simple||gr>1){const nc=v.simple?8:14+gr*5;for(let i=0;i<nc;i++){const an=i*2.4,vl=hh*(2+(i*37%10)*.34)*(1+gr*.14),pq=Math.min(1,e/1.05),x=cx+Math.cos(an)*vl*pq,y=Math.min(yf,yy-Math.sin(an)*vl*pq+v.h*.05*pq*pq),kk=hh*(.1+(i%3)*.05)*(1-pq*.7);cuelga('chispa',x,y,kk*2.6,kk*2.6,e*7+i,i%3?co:BL,(1-pq)*.95,.5,1)}}
       const t=String(v.msg.n),H2=hh*(1.15+gr*.05)*z,w=H2*.54,an=(t.length+.8)*w,Y=yy-(m<0?0:hh*.5+H2*.42);caja('dx',cx-an/2+dx,Y-H2*.34,w*.95,H2*.8,co,en*sa);[...t].forEach((c,i)=>caja('d'+c,cx-an/2+(i+.8)*w+dx,Y-H2/2,H2*.83,H2,i%2?BL:[1,.95,.8],en*sa))}
-     if(m>=0)caja('m'+m,cx-hh*pr/2*z+dx,yy-hh/2*z,hh*pr*z,hh*z,BL,en*sa)}}
+     if(m>=ATACA){const l=hh*1.9*z;caja('m'+m,cx-l/2+dx,yy-l/2,l,l,BL,en*sa)}else if(m>=0)caja('m'+m,cx-hh*pr/2*z+dx,yy-hh/2*z,hh*pr*z,hh*z,BL,en*sa)}}
    if(v.fx&&v.fx.length){const f=v.fx[v.fx.length-1],e=(v.ahora-f.t)/1000,p=Math.min(1,e*9),a=e>.5?1-(e-.5)*4:1;/* el «¡perfecto!» sale debajo de la línea, en la columna que se ha tocado: por ahí ya han pasado los botones. En pistas bajitas (5 o más jugadores), a los pies del personaje */if(a>0){const zo=f.z<0?1:f.z,hh=Math.min(hw*.165,v.h*.058)*(.75+.25*p),xj=Math.max(v.x+hh*2.1,Math.min(v.x+v.w-hh*2.1,P((lz(zo)+lz(zo+1))/2,.92)[0]));caja('j'+Math.max(0,f.r),xj-hh*2.15,(!v.movil&&v.h<300?v.y+v.h*.32:linea+v.h*(v.movil?.10:.078))-hh/2,hh*4.3,hh,BL,a)}}
    if(v.ko){caja('liso',v.x+1,v.y,v.w-2,v.h,[.01,0,.04],.62);const hh=Math.min(v.w*.9/3.45,v.h*.17);caja('m9',cx-hh*1.725,v.y+v.h*.5-hh/2,hh*3.45,hh,BL,1);return}
    if(v.combo>4&&!(v.msg&&v.msg.n))num(v.combo,v.movil?v.x+v.w*.84:v.x+v.w-Math.min(v.w*.15,v.h*.22),v.y+v.h*(v.movil?.19:.16),Math.min(hw*.36,v.h*.17)*(1+.14*gol),.95);
