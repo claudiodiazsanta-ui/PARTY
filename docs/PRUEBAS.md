@@ -24,6 +24,7 @@ Necesitan Node, Java, Playwright y ffmpeg. Abren una tele y varios móviles simu
 | `t_party_partida.js` | Cuatro partidas completas del Party con el mando, con cierres a mitad, y los fallos corregidos en la 2.7 |
 | `t_party_moviles.js` | Party con la tele, cuatro móviles y una tableta, con recargas |
 | `t_bomba.js` | Crazy Bomb: las notas de siempre no cambian, calaveras iguales en tele y móvil, bombas, curas, ataques, rescates, 8 jugadores, guardar a medias y récords aparte |
+| `t_minis.js` | Patata caliente, Relevos, Jefe final y Blind Memory con móviles que tocan: turnos, bloqueo, explosión, daño, niebla, guardar a medias, finales y demostraciones. Admite nombres: `node t_minis.js patata,jefe` |
 | `t_sincronia.js` | Los botones siguen pegados a la música tras varias canciones, cada tele se cuadra una vez, tope de definición en 4K y música que se para a ratos |
 | `t_auditoria.js` | Los fallos de Ritmo y del menú corregidos en la 2.7 |
 | `t_todo.js 60` | Pulsa el mando al azar por los cuatro juegos: errores, botones fuera de la tele y pantallas vacías |
@@ -58,6 +59,7 @@ Comparado con un detector de investigación (no va en la app) en 24 canciones co
 
 ## Sin probar en aparatos reales
 - **Crazy Bomb (2.11)**: todo con tele y móviles simulados. La dificultad se ha ajustado con cuentas (10 fallos y 3 bombas: con un 94 % de acierto se acaba casi siempre, y en Experto la mitad de las veces), no jugando. Falta sentirla en casa.
+- **Minijuegos (2.12)**: todo con tele y móviles simulados. Falta ver en casa si 10 aciertos por turno se hacen cortos o largos, si el cambio de turno se ve a tiempo, si el jefe es fácil o difícil y si la niebla desespera. La fluidez en la Xiaomi Box con el robot y 8 pistas tampoco está comprobada.
 - **Micrófonos USB (2.10)**: ni que la Xiaomi los acepte ni el retraso. Para eso es la pantalla.
 - **Karaoke 2.9.1**: la 2.9 se probó en casa con la tele y móviles; los arreglos de la 2.9.1 (botón de Safari, micrófono que vuelve solo, latido, octavas) solo con móviles simulados.
 - **Karaoke, sincronía de la letra**: una de cada diez frases puede irse más de 0,1–0,5 s en la mayoría; en las peores (Beat It, Like A Prayer, Total Eclipse, Bohemian Rhapsody), más de 0,7–1,5 s. Es la diferencia con los tiempos del catálogo, no oído por personas.

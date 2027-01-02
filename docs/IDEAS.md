@@ -9,8 +9,5 @@
 - Notas a mano para canciones muy suaves de piano.
 
 ## Más minijuegos de Ritmo (encajan con lo que ya hay)
-- **Patata caliente**: una sola bomba con la mecha encendida pasa de un jugador a otro. La suelta quien encadena 10 aciertos; le explota a quien la tenga al llegar el estribillo.
-- **Jefe final**: todos contra un robot gigante con barra de vida. Los aciertos seguidos le quitan vida y, en los estribillos, contraataca con calaveras.
-- **Relevos**: por equipos, cada frase de la canción la toca una persona y el móvil avisa de «¡te toca!».
-- **A ciegas**: los botones se apagan antes de llegar a la línea y hay que seguir de oído.
+Patata caliente, Jefe final, Relevos y A ciegas ya están hechos (2.12).
 - **Notas doradas** en Crazy Bomb: una cada tanto, difícil, que da un escudo para la próxima bomba.

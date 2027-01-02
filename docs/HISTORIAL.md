@@ -1,5 +1,14 @@
 # Historial
 
+## 2.12 (versionCode 25)
+Ritmo: botón nuevo **Minijuegos** con cuatro juegos. Los modos de antes, Crazy Bomb, Karaoke, Party y Bingo siguen igual. Sirven las canciones que ya hay, sin volver a prepararlas.
+- **Patata caliente** (2 a 8): una sola pista y una bomba que pasa en orden. Con 10 aciertos (o 5, 8, 15) se pasa; cada fallo descuenta 2. Explota en un momento al azar entre 1:30 y 3:00 (o 0:45 y 1:30), siempre antes de que acabe la canción; en canciones cortas se adelanta en proporción. A quien le explota pierde una vida. Gana quien queda.
+- **Jefe final** (1 a 8): un robot con barra de vida. Los aciertos le quitan vida y la racha multiplica hasta por dos. Ataca con ráfagas de calaveras. Individual, cooperativo o competitivo (gana quien más daño hace). Cinco jefes, uno por canción de la partida.
+- **Relevos** (2 a 8): cada frase la toca una persona, en su nivel, todos en la misma pista. Cooperativo (fallos de todo el equipo) o competitivo.
+- **Blind Memory** (1 a 8): las notas pierden la columna antes de llegar. Queda una barra con «?» que dice cuándo, no dónde. La niebla crece. En competitivo, 10 seguidas le mandan más niebla al rival.
+- En los juegos por turnos el móvil queda bloqueado y dice quién toca y cuánto falta; al llegar el turno se ilumina y vibra (el iPhone no deja vibrar a las páginas).
+- Reglas, casillas y récords propios. Se pueden dejar a medias. Si al volver falta alguien en un juego por turnos, esa canción empieza desde el principio.
+
 ## 2.11 (versionCode 24)
 Ritmo: modo nuevo **Crazy Bomb**, aparte de todos los demás. Karaoke, Party y Bingo no se tocan.
 - **Calaveras**: fichas negras con una calavera blanca que no hay que tocar. Se suman a la canción de siempre sin cambiar ninguna de sus notas, en el nivel de cada persona. Cada vez hay más según avanza la canción. Las pone la app: no hay que volver a preparar canciones ni tocar el servidor.

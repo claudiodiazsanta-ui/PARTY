@@ -52,6 +52,9 @@ function Juez(notas,nivel){
   mete(r,x){for(let i=0;i<N.length&&i<r.length;i++)if(r[i]==='s')N[i].r=-1;else if(r[i]!=='-'){const n=N[i];n.r=Math.min(3,+r[i]||0);if(n.k===2){n.q=n.r||1;n.fin=0}if(n.k===3)n.av=1}extras=x|0;sucio=true},
   /* quien vuelve a la partida no paga las notas que pasaron mientras estaba fuera: ni acierto ni fallo */
   salta(t){N.forEach(n=>{if(n.r===null&&n.t<t)n.r=-1});sucio=true},
+  /* turnos: cierra lo que queda (ya no es cosa suya) y lo vuelve a abrir desde una hora */
+  cierra(){N.forEach(n=>{if(n.r===null&&n.q===null)n.r=-1});sucio=true},
+  abre(t){N.forEach(n=>{if(n.r===-1&&n.t>=t){n.r=null;n.q=null;n.h={};n.fin=null;n.to=false}});sucio=true},
   desvio(){if(dts.length<12)return null;const a=dts.slice().sort((x,y)=>x-y);return a[a.length>>1]}
  };
  return J;
@@ -74,7 +77,7 @@ function Corta(mapa,max){
    cuantas: 1 pocas, 2 normales, 3 muchas. Van apretando según avanza la canción */
 function Trampas(notas,beats,nivel,cuantas,semilla,corte){
  if(!cuantas||notas.length<12||beats.length<12)return notas;let a=semilla>>>0;const az=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const CADA=[0,11,7.2,4.6][cuantas]||7.2,MISMA={f:.6,m:.45,d:.38,x:.32}[nivel]||.45,OTRA={f:.38,m:.3,d:.22,x:.16}[nivel]||.3,JUNTAS={f:.3,m:.6,d:.8,x:.9}[nivel]||.6,L=notas.map(n=>({t:n[0],e:n[0]+(n[1]===2?n[3]:0),z:n[1]===1?[0,2]:[n[2]],k:n[1]}));
+ const CADA=[0,11,7.2,4.6,1.7][cuantas]||7.2,MISMA={f:.6,m:.45,d:.38,x:.32}[nivel]||.45,OTRA={f:.38,m:.3,d:.22,x:.16}[nivel]||.3,JUNTAS={f:.3,m:.6,d:.8,x:.9}[nivel]||.6,L=notas.map(n=>({t:n[0],e:n[0]+(n[1]===2?n[3]:0),z:n[1]===1?[0,2]:[n[2]],k:n[1]}));
  const t0=L[0].t+5,t1=Math.min(L[L.length-1].t,corte||1e9)-5,G=[];
  beats.forEach((b,i)=>{G.push([b,1]);if(nivel!=='f'&&i+1<beats.length)G.push([(b+beats[i+1])/2,.35])});
  const C=[];let p=0;G.forEach(([g,peso])=>{if(g<t0||g>t1)return;while(p<L.length&&L[p].t<g-9)p++;const cer=[];for(let i=p;i<L.length&&L[i].t<g+3;i++)cer.push(L[i]);
