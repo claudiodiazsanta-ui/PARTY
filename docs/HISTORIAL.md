@@ -1,5 +1,12 @@
 # Historial
 
+## 2.13 (versionCode 26)
+Crazy Bomb, más difícil: en casa no se pisaba ninguna calavera.
+- **El doble de calaveras** en las tres cantidades y los cuatro niveles.
+- **Sube sola**: cada 30 segundos sin pisar ninguna, esa persona recibe un 25 % más, hasta cinco veces. Pisar una vuelve a poner la cuenta a cero. Cada uno lleva la suya; lo que va subiendo se guarda con la partida.
+- Como hay el doble, hacen falta **dos esquivadas** para quitar un fallo, atacar o rescatar. Si no, el juego se habría vuelto más fácil por ese lado.
+- Una canción que se dejó a medias con una versión anterior sigue con las calaveras que tenía. El Jefe final no cambia.
+
 ## 2.12 (versionCode 25)
 Ritmo: botón nuevo **Minijuegos** con cuatro juegos. Los modos de antes, Crazy Bomb, Karaoke, Party y Bingo siguen igual. Sirven las canciones que ya hay, sin volver a prepararlas.
 - **Patata caliente** (2 a 8): una sola pista y una bomba que pasa en orden. Con 10 aciertos (o 5, 8, 15) se pasa; cada fallo descuenta 2. Explota en un momento al azar entre 1:30 y 3:00 (o 0:45 y 1:30), siempre antes de que acabe la canción; en canciones cortas se adelanta en proporción. A quien le explota pierde una vida. Gana quien queda.

@@ -11,7 +11,7 @@ Las notas bajan por tres columnas. Se toca en el móvil (izquierda, centro, dere
 
 - **Notas**: sueltas, repetidas, dobles («¡las dos!») y largas, siempre en la rejilla del compás. Duración máxima: 1:30, 2, 3, 4 minutos o entera. **Niveles**: fácil, medio, difícil y experto; cada jugador el suyo.
 - **Modos**: individual (con récord), todos contra todos (2 a 8), equipos, competición (3 canciones, puntos por puesto y podio) y supervivencia (fallos máximos configurables; cada canción sube la dificultad) y el último superviviente (todos a la vez, van cayendo al llegar a los fallos elegidos hasta que queda uno).
-- **Crazy Bomb** 💣: las canciones de siempre con calaveras que no hay que tocar. Se cae por fallos o por bombas, los dos números se eligen. Individual, versus (esquivar ataca) o sinergia (esquivar cura y rescata), de 1 a 8 y con robots.
+- **Crazy Bomb** 💣: las canciones de siempre con calaveras que no hay que tocar. Si pasan 30 segundos sin pisar ninguna, salen más. Se cae por fallos o por bombas, los dos números se eligen. Individual, versus (esquivar ataca) o sinergia (esquivar cura y rescata), de 1 a 8 y con robots.
 - **Minijuegos** 🎮: **Patata caliente** (una bomba que pasa por turnos en la misma pista), **Jefe final** (contra un robot con barra de vida), **Relevos** (cada frase, una persona) y **Blind Memory** (las notas se esconden antes de llegar). De 1 a 8 o de 2 a 8, con reglas que se eligen.
 - **Quién gana**: menos fallos, más puntos, mejor racha o más perfectos. Se compara en porcentaje para que los niveles sean justos entre sí.
 - **Robots** para completar.

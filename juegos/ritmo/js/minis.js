@@ -20,7 +20,7 @@ function Ataques(av,fin){const A=[],mete=t=>{if(t>9&&t<fin-14&&!A.some(a=>Math.a
 /* las notas de cada jugador en cada minijuego. o:{m,tr,sd,tu,id} co: canción ya recortada */
 function NotasMini(L,beats,nv,o,co){
  if(o.m==='relevos'){const S=o.tu,R=[];L.forEach(n=>{const i=turnoDe(S,n[0]);if(S[i][1]!==o.id)return;const f=i+1<S.length?S[i+1][0]:1e9;if(n[1]===2&&n[0]+n[3]>f-.15){const d=f-.15-n[0];R.push(d<.45?[n[0],0,n[2]]:[n[0],2,n[2],+d.toFixed(3)])}else R.push(n)});return R}
- if(o.m==='patata'||o.m==='ciegas'||!o.tr)return L;const T=g.Trampas(L,beats,nv,o.tr,o.sd,co.corte);if(o.m!=='jefe')return T;const A=Ataques(co.av,co.fin);return T.filter(n=>n[1]!==4||A.some(a=>n[0]>=a[0]&&n[0]<=a[1]))}
+ if(o.m==='patata'||o.m==='ciegas'||!o.tr)return L;const T=g.Trampas(L,beats,nv,o.tr,o.sd,co.corte,o.m==='bomba'&&o.v===2);if(o.m!=='jefe')return T;const A=Ataques(co.av,co.fin);return T.filter(n=>n[1]!==4||A.some(a=>n[0]>=a[0]&&n[0]<=a[1]))}
 /* a ciegas: a cuántos segundos de la línea se tapa la columna. Crece en cinco pasos a lo largo de la canción */
 const AHK=1.25,paso=(s,dur)=>Math.max(0,Math.min(4,Math.floor(5*s/Math.max(1,dur))));
 const Niebla=(s,dur,g0,nv,ex)=>{const r=[0,[.15,.36],[.2,.5],[.3,.66]][g0]||[.2,.5];return Math.min(.8,r[0]+(r[1]-r[0])*paso(s,dur)/4+(ex?.16:0))*AH[nv]*AHK};

@@ -28,7 +28,7 @@ La tele manda. Los móviles abren una página que les sirve la propia tele; no s
 |---|---|
 | `js/tele.js` | Pantallas, modos, guardado, sonido y reloj |
 | `js/mando.js` | El móvil |
-| `js/juez.js` | Acierto, racha, puntos. `Trampas()` pone las calaveras de Crazy Bomb sobre el mapa ya hecho: con la misma semilla (`can.sd`) salen iguales en tele y móvil. Nota de tipo 4 |
+| `js/juez.js` | Acierto, racha, puntos. `Trampas()` pone las calaveras de Crazy Bomb sobre el mapa ya hecho: con la misma semilla (`can.sd`) salen iguales en tele y móvil. Nota de tipo 4. Con `mas` salen el doble y cinco tandas dormidas (r = -1) que la tele despierta con `sube()` |
 | `js/minis.js` | Reglas de los minijuegos, iguales en tele y móvil: turnos de Relevos, ataques del jefe, niebla y reparto de notas. La tele guarda todo lo de la partida en `J.bo`; con pista única, además, `J.com` |
 | `js/pista.js` | Dibujo, personajes, público y efectos |
 | `js/escenarios.js` | Los 13 escenarios |
